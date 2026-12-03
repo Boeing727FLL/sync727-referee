@@ -20,8 +20,8 @@ const SERVER_RETRY_BASE_MS = 1_500;
  * after 429s turned one question into a flood of full rule-book requests.
  * The key walk on one model also stops after MODEL_TIME_BUDGET_MS.
  */
-// Every attempt re-uploads the whole rule book (20+ page images), so one
-// failed attempt costs ~10-13s on a phone. 5 keys x 40s per model let one
+// Every attempt re-sends the whole rule book (a full PDF), so one failed
+// attempt costs seconds on a phone. 5 keys x 40s per model let one
 // question burn ~2.5 minutes before the next model was even tried.
 export const MAX_KEYS_PER_MODEL = 3;
 export const MODEL_TIME_BUDGET_MS = 25_000;

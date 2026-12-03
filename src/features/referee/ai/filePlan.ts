@@ -25,6 +25,12 @@ export function imageLabel(index: number, fileName: string, isUserPhoto: boolean
 }
 
 
+export function pdfLabel(index: number, fileName: string, isUserPhoto: boolean): string {
+  if (isUserPhoto) return `Document ${index}:\n--- USER DOCUMENT (Analyze this to see what the user is asking about) | FILE: ${fileName} ---\n`;
+  if (/update/i.test(fileName)) return `Document ${index}:\n--- UPDATES FILE (Official updates document - overrides the base rulebook) | FILE: ${fileName} ---\n`;
+  return `Document ${index}:\n--- RULEBOOK FILE (Use this as reference only) | FILE: ${fileName} ---\n`;
+}
+
 export function textRulebookLabel(fileName: string, text: string): string {
   return `
 --- RULEBOOK TEXT | FILE: ${fileName} ---

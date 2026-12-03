@@ -4,18 +4,18 @@
  *  and streaming. Key pool lives in ./keyPool, file handling in
  *  ./fileParts, prompts in ./refereePrompts. */
 import { db } from '../../../lib/firebase/firestore';
-import { convertPdfToImages, countPdfPages } from '../rulebook/pdfRendering';
+import { countPdfPages } from '../rulebook/pdfRendering';
 import { classifyFailure, errorText } from './retryPolicy';
 import { runModelChain, type AttemptReport } from './modelChain';
 import { buildHistory, toInteractionInput, type HistoryMessage as ChatHistoryMessage, type LegacyPart } from './conversation';
 import { activeSeason, buildQuestionText } from './requestPlan';
-import { describeRequestFile, imageLabel, textRulebookLabel } from './filePlan';
+import { describeRequestFile, imageLabel, pdfLabel, textRulebookLabel } from './filePlan';
 import { runModel } from './modelRunner';
-import { assertListedPagesComplete, RulebookIncompleteError } from '../rulebook/completeness';
+import { RulebookIncompleteError } from '../rulebook/completeness';
 import { translateFor } from '../../../locales/index.ts';
 import { ASK_ABORTED, failureResult } from './askContract';
 import { ensureKeysLoaded, getAllApiKeys, keyHealthFor, randomStart } from './keyPool';
-import { appendBase64ImagePart, appendImagePart, fetchBlob, fetchR2ImageSet, getInlineBlob, type RequestFile, type UserFile } from './fileParts';
+import { appendImagePart, appendPdfPart, fetchBlob, getInlineBlob, resolveR2Url, type RequestFile, type UserFile } from './fileParts';
 
 // --- Configuration ---
 const MODEL_MAX_OUTPUT_TOKENS = 65536;
@@ -34,9 +34,15 @@ const INTERACTION_CONFIG = { max_output_tokens: MODEL_MAX_OUTPUT_TOKENS, thinkin
 // The owner's primary models run with medium thinking (his AI Studio
 // config). The Interactions API only accepts the snake_case field name.
 const PRIMARY_INTERACTION_CONFIG = { max_output_tokens: MODEL_MAX_OUTPUT_TOKENS, thinking_level: 'medium', ...SUMMARIES };
+// Primary model runs with low thinking (Yuval's call 2026-12-03: fast
+// answers over deep reasoning) and no tools/grounding.
+const LOW_THINKING_INTERACTION_CONFIG = { max_output_tokens: MODEL_MAX_OUTPUT_TOKENS, thinking_level: 'low', ...SUMMARIES };
 const MODEL_CHAIN: ModelChainEntry[] = [
-  { name: 'gemini-3.7-flash', kind: 'interactions', config: PRIMARY_INTERACTION_CONFIG },
+  // Gemini 3.8 Flash reads the rule book PDF directly (no page-image
+  // pipeline); it has a free tier, so the key pool works.
+  { name: 'gemini-3.8-flash', kind: 'interactions', config: LOW_THINKING_INTERACTION_CONFIG },
   { name: 'gemini-3.6-flash', kind: 'interactions', config: INTERACTION_CONFIG },
+  { name: 'gemini-3.7-flash', kind: 'interactions', config: PRIMARY_INTERACTION_CONFIG },
   { name: 'gemini-3.5-flash', kind: 'interactions', config: INTERACTION_CONFIG },
   // gemini-3.1-pro-preview removed: it has no free tier (every free key
   // answers 429 "limit: 0"), so it only added failed requests.
@@ -130,40 +136,23 @@ export const RefereeEngine = {
 
       await ensureKeysLoaded();
 
-      let globalImageIndex = 1;
+      let globalFileIndex = 1;
 
-      // Label every image so the model can separate rules, updates and user photos.
+      // Label every file so the model can separate rules, updates and user photos.
       const pagePrefixText = (fileName: string, isUserPhoto: boolean, pageIndex?: number) =>
-        imageLabel(globalImageIndex++, fileName, isUserPhoto, pageIndex);
+        imageLabel(globalFileIndex++, fileName, isUserPhoto, pageIndex);
+      const pdfPrefixText = (fileName: string, isUserPhoto: boolean) =>
+        pdfLabel(globalFileIndex++, fileName, isUserPhoto);
 
-      const appendPdfPages = async (
-        pdf: Blob | File,
-        fileName: string,
-        isUserPhoto: boolean,
-        log: (count: number) => string,
-        countAsRulebook: boolean,
-      ): Promise<number | null> => {
-        const pages = await convertPdfToImages(pdf);
-        console.log(log(pages.length));
-        let attached = 0;
-        for (let pageIndex = 1; pageIndex <= pages.length; pageIndex++) {
-          if (signal?.aborted) return null;
-          const page = pages[pageIndex - 1];
-          await appendImagePart(currentParts, pagePrefixText(fileName, isUserPhoto, pageIndex), page.data);
-          if (countAsRulebook) attached++;
-        }
-        return attached;
-      };
-
-      let attachedRulebookImages = 0;
+      let attachedRulebookFiles = 0;
       if (allFiles.length) {
-        currentParts.push({ text: `Below are all the rulebook pages and user photos loaded into your context.
+        currentParts.push({ text: `Below are all the rulebook documents and user photos loaded into your context.
 They are structured in sequence:
-1. RULEBOOK PAGES (official rules of FLL)
+1. RULEBOOK DOCUMENTS (official rules of FLL, as PDF files)
 2. USER PHOTO (the photo of the field/robot that you must judge)
 
 VERY IMPORTANT INSTRUCTION FOR IDENTIFICATION:
-- Official rulebook document images are prefixed with '--- RULEBOOK PAGE ... ---'. Do NOT judge these as the user's query! Use them ONLY as a dictionary of rules.
+- Official rulebook documents are prefixed with '--- RULEBOOK FILE ... ---' (or '--- RULEBOOK PAGE ... ---' for single images). Do NOT judge these as the user's query! Use them ONLY as a dictionary of rules.
 - The actual user's photo to be judged is prefixed with '--- USER PHOTO ... ---'. It shows a robot or the field state that the user is asking about. You MUST look at the USER PHOTO to identify which mission or game state the user is asking about!
 \n\n` });
         
@@ -172,61 +161,30 @@ VERY IMPORTANT INSTRUCTION FOR IDENTIFICATION:
           const { fileName, isPdf, isText, isUserPhoto, isR2Rulebook } = describeRequestFile(file);
 
           if (isPdf) {
+            // PDFs go to the model as the PDF itself (Gemini 4 Hydrogen reads
+            // PDFs natively): no page-image rendering, no per-page downloads.
             if (isR2Rulebook) {
-              console.log(`Fetching pre-processed PDF images from R2 for ${fileName} dynamically...`);
               const fetched = await fetchBlob(file.url, signal);
               if (signal?.aborted) return ASK_ABORTED;
               if (!fetched) throw new RulebookIncompleteError({ file: fileName, code: 'source-fetch', detail: 'The source PDF could not be fetched.' });
-              let expectedPages: number;
               try {
-                expectedPages = await countPdfPages(fetched.data);
-                if (!Number.isInteger(expectedPages) || expectedPages < 1) throw new Error(`Invalid page count ${expectedPages}`);
+                const pageCount = await countPdfPages(fetched.data);
+                if (!Number.isInteger(pageCount) || pageCount < 1) throw new Error(`Invalid page count ${pageCount}`);
+                console.log(`Attaching ${fileName} as a PDF document (${pageCount} pages)...`);
               } catch (error) {
                 throw new RulebookIncompleteError({ file: fileName, code: 'invalid-pdf', detail: error instanceof Error ? error.message : String(error) });
               }
-
-              const imageSet = await fetchR2ImageSet(fileName, signal);
-              const uploadedImages = imageSet.pages;
-              if (signal?.aborted) return ASK_ABORTED;
-              assertListedPagesComplete(fileName, expectedPages, imageSet.listedPages);
-
-              console.log(`Loaded ${uploadedImages.length} of ${expectedPages} pages for ${fileName}`);
-              if (uploadedImages.length === 0) {
-                console.log(`No pre-processed images found for ${fileName}, converting the complete PDF on the fly...`);
-                try {
-                  const attached = await appendPdfPages(
-                    fetched.data,
-                    fileName,
-                    isUserPhoto,
-                    count => `Converted ${count} pages on the fly for ${fileName}`,
-                    true,
-                  );
-                  if (attached === null) return ASK_ABORTED;
-                  if (attached !== expectedPages) throw new Error(`Attached ${attached} of ${expectedPages} pages.`);
-                  attachedRulebookImages += attached;
-                } catch (err) {
-                  if (err instanceof RulebookIncompleteError) throw err;
-                  throw new RulebookIncompleteError({ file: fileName, code: 'fallback-render', detail: err instanceof Error ? err.message : String(err) });
-                }
-              }
-
-              for (const image of uploadedImages) {
-                appendBase64ImagePart(currentParts, pagePrefixText(fileName, isUserPhoto, image.pageIndex), image.data, 'image/jpeg', image.url);
-                attachedRulebookImages++;
-              }
+              await appendPdfPart(currentParts, pdfPrefixText(fileName, isUserPhoto), fetched.data, resolveR2Url(file.url));
+              attachedRulebookFiles++;
             } else {
               const pdfBlob = await getInlineBlob(file, signal) || (await fetchBlob(file.url, signal))?.data;
               if (signal?.aborted) return ASK_ABORTED;
-  
+
               if (pdfBlob) {
-                const attached = await appendPdfPages(
-                  pdfBlob,
-                  fileName,
-                  isUserPhoto,
-                  count => `Successfully rendered ${count} visual pages for PDF: ${fileName}`,
-                  false,
-                );
-                if (attached === null) return ASK_ABORTED;
+                const publicUrl = file.url && /^https?:\/\//.test(file.url) ? resolveR2Url(file.url) : undefined;
+                await appendPdfPart(currentParts, pdfPrefixText(fileName, isUserPhoto), pdfBlob, publicUrl);
+                console.log(`Attached PDF document directly: ${fileName}`);
+                if (file.isRulebook) attachedRulebookFiles++;
               }
             }
           } else if (isText) {
@@ -236,7 +194,7 @@ VERY IMPORTANT INSTRUCTION FOR IDENTIFICATION:
             const text = await textBlob.text();
             if (!text.trim()) throw new RulebookIncompleteError({ file: fileName, code: 'empty-text', detail: 'The text rulebook is empty.' });
             currentParts.push({ text: textRulebookLabel(fileName, text) });
-            if (file.isRulebook) attachedRulebookImages++;
+            if (file.isRulebook) attachedRulebookFiles++;
           } else {
             let mimeType = 'image/jpeg';
             let blobToUpload: Blob | File | null = null;
@@ -265,7 +223,7 @@ VERY IMPORTANT INSTRUCTION FOR IDENTIFICATION:
 
             if (blobToUpload) {
               await appendImagePart(currentParts, pagePrefixText(fileName, isUserPhoto), blobToUpload, mimeType);
-              if (file.isRulebook) attachedRulebookImages++;
+              if (file.isRulebook) attachedRulebookFiles++;
             }
           }
         }
@@ -274,7 +232,7 @@ VERY IMPORTANT INSTRUCTION FOR IDENTIFICATION:
 
       const hasUserFiles = Boolean(userFiles?.length);
       const expectedRulebook = (rulebookFiles || []).length;
-      if (expectedRulebook > 0 && attachedRulebookImages === 0 && !hasUserFiles) {
+      if (expectedRulebook > 0 && attachedRulebookFiles === 0 && !hasUserFiles) {
         return translateFor(language, 'chat.rulebookPagesFailed');
       }
       const modifiedQuestion = buildQuestionText(question, hasUserFiles, COGNITIVE_PROMPT + ANSWER_PROMPT);
@@ -290,9 +248,9 @@ VERY IMPORTANT INSTRUCTION FOR IDENTIFICATION:
         });
       }
 
-      // Rule book pages go by public URL (Google fetches them; the phone
-      // uploads a few KB instead of ~20 page images). The inline copy is the
-      // fallback if Google can't fetch the links.
+      // The rule book PDF goes by public URL (Google fetches it; the phone
+      // uploads a link instead of the whole document). The inline copy is
+      // the fallback if Google can't fetch the link.
       const inlineInput = toInteractionInput(contents);
       const urlInput = toInteractionInput(contents, { preferUri: true });
       const hasUrlParts = JSON.stringify(urlInput) !== JSON.stringify(inlineInput);

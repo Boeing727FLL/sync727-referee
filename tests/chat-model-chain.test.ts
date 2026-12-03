@@ -339,6 +339,25 @@ test('rule book pages with a public URL are sent by link in URL mode, by bytes o
   assert.deepEqual(stepsToContents(byUrl)[0].parts[1], { fileData: { fileUri: 'https://pub.example/page_1.jpg', mimeType: 'image/jpeg' } });
 });
 
+test('rule book PDFs are sent as document parts, by link in URL mode, by bytes otherwise', async () => {
+  const { toInteractionInput, stepsToContents } = await import('../src/features/referee/ai/conversation.ts');
+  const contents = [{ role: 'user' as const, parts: [{ text: 'p1' }, { inlineData: { data: 'UERG', mimeType: 'application/pdf' }, fileData: { fileUri: 'https://pub.example/fll-rules/Bioglow.pdf', mimeType: 'application/pdf' } }] }];
+  const byUrl = toInteractionInput(contents, { preferUri: true });
+  assert.deepEqual(byUrl[0].content[1], { type: 'document', uri: 'https://pub.example/fll-rules/Bioglow.pdf', mime_type: 'application/pdf' });
+  const inline = toInteractionInput(contents);
+  assert.deepEqual(inline[0].content[1], { type: 'document', data: 'UERG', mime_type: 'application/pdf' });
+  // generateContent path keeps the link as fileData with the PDF mime type
+  assert.deepEqual(stepsToContents(byUrl)[0].parts[1], { fileData: { fileUri: 'https://pub.example/fll-rules/Bioglow.pdf', mimeType: 'application/pdf' } });
+  assert.deepEqual(stepsToContents(inline)[0].parts[1], { inlineData: { data: 'UERG', mimeType: 'application/pdf' } });
+});
+
+test('PDF labels mark rulebook, updates and user documents distinctly', async () => {
+  const { pdfLabel } = await import('../src/features/referee/ai/filePlan.ts');
+  assert.match(pdfLabel(1, 'Bioglow.pdf', false), /RULEBOOK FILE/);
+  assert.match(pdfLabel(2, 'BIoGlow_updates.pdf', false), /UPDATES FILE/);
+  assert.match(pdfLabel(3, 'scan.pdf', true), /USER DOCUMENT/);
+});
+
 test('models on a short rest are tried last, not skipped (no instant "busy" right after a bad question)', async () => {
   const health = new KeyHealth();
   health.coolDownModel('m1', 60_000);
