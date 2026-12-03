@@ -31,6 +31,8 @@ type Props = {
   onWarm?: () => void;
   /** Fresh login succeeded: the chat can start mounting behind the intro. */
   onAuthed: () => void;
+  /** The chat behind the landing is mounted and live-ready (guest path waits for it). */
+  chatReady?: boolean;
   /** Disclaimer confirmed: reveal the chat now. */
   onConfirm: () => void;
   /** The exit choreography finished: unmount the landing. */
@@ -82,11 +84,13 @@ function RobotSvg() {
   );
 }
 
-export default function V12Landing({ signedIn, start = 'intro', onWarm, onAuthed, onConfirm, onDone }: Props) {
+export default function V12Landing({ signedIn, start = 'intro', chatReady = true, onWarm, onAuthed, onConfirm, onDone }: Props) {
   const { t, isRTL } = useLanguage();
   // No WAAPI / SVG geometry (old browsers, test DOMs): same static path as reduced motion.
   const reduce = useRef(reduceMotion() || !canAnimate()).current;
   const skipIntro = reduce || start === 'login';
+  // Visitors have no form: the intro hands straight to the chat, no card, no referee.
+  const noForm = useRef(signedIn).current;
   const [phase, setPhase] = useState<'intro' | 'card' | 'leaving'>(skipIntro ? 'card' : 'intro');
   const [view, setView] = useState<'auth' | 'enter'>(signedIn ? 'enter' : 'auth');
   const [size, setSize] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
@@ -145,7 +149,7 @@ export default function V12Landing({ signedIn, start = 'intro', onWarm, onAuthed
 
   // Keep the logo glued to its slot once the card is up (resize/keyboard).
   useLayoutEffect(() => {
-    if (phase === 'card' && logoRef.current && !anims.current.some(a => a.playState === 'running' && (a.effect as KeyframeEffect)?.target === logoRef.current)) {
+    if (!noForm && phase === 'card' && logoRef.current && !anims.current.some(a => a.playState === 'running' && (a.effect as KeyframeEffect)?.target === logoRef.current)) {
       logoRef.current.style.transform = slotTransform();
     }
   });
@@ -201,6 +205,7 @@ export default function V12Landing({ signedIn, start = 'intro', onWarm, onAuthed
     push(p?.animate(rise, { duration: 800, delay: 3350, fill: 'both', easing: 'cubic-bezier(.22,1,.36,1)' }));
     push(titleRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 3800, fill: 'forwards' }));
     if (logoRef.current) logoRef.current.style.transform = introTransform();
+    if (noForm) { later(() => setPhase('card'), 3900); return; }
     later(() => {
       if (!logoRef.current) return;
       const a = logoRef.current.animate([{ transform: introTransform() }, { transform: slotTransform() }], { duration: 1000, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' });
@@ -217,14 +222,14 @@ export default function V12Landing({ signedIn, start = 'intro', onWarm, onAuthed
     anims.current.forEach(a => { if ((a.effect as KeyframeEffect)?.target === logoRef.current) a.cancel(); });
     timers.current.forEach(clearTimeout);
     timers.current = [];
-    if (logoRef.current) logoRef.current.style.transform = slotTransform();
+    if (logoRef.current && !noForm) logoRef.current.style.transform = slotTransform();
     setPhase('card');
   };
 
   // Buddy entrance  once the card is up.
   useEffect(() => {
     if (phase !== 'card') return;
-    if (reduce) return;
+    if (reduce || noForm) return;
     later(() => flash('is-in', 900), 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
@@ -250,7 +255,7 @@ export default function V12Landing({ signedIn, start = 'intro', onWarm, onAuthed
     setLook(null);
     sweep('top', () => { setView('enter'); setBcls('is-read'); });
   };
-  useEffect(() => { if (view === 'enter' && phase === 'card' && signedIn) later(() => setBcls('is-read'), 900); }, [view, phase, signedIn]);
+  useEffect(() => { if (view === 'enter' && phase === 'card' && !noForm) later(() => setBcls('is-read'), 900); }, [view, phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [pressed, setPressed] = useState(false);
   const confirm = () => {
@@ -281,8 +286,24 @@ export default function V12Landing({ signedIn, start = 'intro', onWarm, onAuthed
     }, 560);
   };
 
-  // No gate: a visitor with a session goes from the intro straight into the chat.
-  useEffect(() => { if (view === 'enter' && phase === 'card' && signedIn) confirm(); }, [view, phase, signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Visitor: the logo lifts away and the landing dissolves into the already-live chat.
+  const leave = () => {
+    if (pressed) return;
+    setPressed(true);
+    if (reduce) { onConfirm(); onDone(); return; }
+    setPhase('leaving');
+    onConfirm();
+    logoRef.current?.animate(
+      [{ opacity: 1, transform: introTransform() }, { opacity: 0, transform: introTransform().replace('scale(1)', 'scale(.9)') + ' translateY(-18px)' }],
+      { duration: 600, fill: 'forwards', easing: 'cubic-bezier(.4,0,.2,1)' },
+    );
+    later(onDone, 700);
+  };
+  // Owner: after the sign-in sweep, the card lifts off with the referee's cheer.
+  useEffect(() => {
+    if (view !== 'enter' || phase !== 'card') return;
+    if (noForm) { if (chatReady || reduce) leave(); } else confirm();
+  }, [view, phase, chatReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const paths = trackPaths(size.w, size.h);
   const colors = ['#FF474D', '#F2F5FA', '#4DA3F0'];
@@ -311,7 +332,7 @@ export default function V12Landing({ signedIn, start = 'intro', onWarm, onAuthed
         <div ref={bloomRef} className="v12-logo-bloom" />
         <div ref={tileRef} className="v12-logo-tile" role="img" aria-label={t('app.title')} />
       </div>
-      <div className="v12-col" style={{ visibility: phase === 'intro' ? 'hidden' : 'visible' }}>
+      {!noForm && <div className="v12-col" style={{ visibility: phase === 'intro' ? 'hidden' : 'visible' }}>
         <div ref={slotRef} className="v12-logo-slot" />
         {phase !== 'intro' && (
           <div className="v12-cardwrap">
@@ -330,7 +351,7 @@ export default function V12Landing({ signedIn, start = 'intro', onWarm, onAuthed
             </div>
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 }

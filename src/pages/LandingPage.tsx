@@ -63,7 +63,7 @@ function LandingContent() {
           key={landing.key}
           signedIn={signedIn}
           start={landing.start}
-          
+          chatReady={chatMounted}
           onAuthed={mountChat}
           onConfirm={() => setStage('entering')}
           onDone={() => setStage('chat')}
