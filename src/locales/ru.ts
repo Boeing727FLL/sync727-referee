@@ -21,6 +21,8 @@ const ru: TranslationMap = {
     'v12.placeholder': 'Спросите о правиле…',
     'v12.camera': 'Фото',
     'v12.community': 'Инструмент сообщества, не официальный продукт FIRST',
+    'aiNotice.title': "Важно",
+    'aiNotice.hint': "Нажмите, чтобы закрыть",
     'v12.ready': 'Готов к вопросам',
     'v12.followups': 'Спросить ещё',
     'v12.from': 'от',

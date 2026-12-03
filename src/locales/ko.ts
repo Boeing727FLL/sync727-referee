@@ -21,6 +21,8 @@ const ko: TranslationMap = {
     'v12.placeholder': '규칙에 대해 질문하세요…',
     'v12.camera': '촬영',
     'v12.community': '커뮤니티 도구이며 FIRST 공식 제품이 아닙니다',
+    'aiNotice.title': "알아두세요",
+    'aiNotice.hint': "탭하여 닫기",
     'v12.ready': '질문 받을 준비 완료',
     'v12.followups': '계속 질문하기',
     'v12.from': '제작',

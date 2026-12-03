@@ -1,11 +1,11 @@
 /** Lightweight public landing route. No Firebase or analytics imports. */
 import { Suspense, lazy, useState } from 'react';
+import AiNoticeSheet from '../features/referee/ui/AiNoticeSheet';
 import V12Landing from '../features/v12/V12Landing';
 import { LanguageProvider } from '../hooks/useLanguage';
 
 /**
- * One continuous surface: intro -> (login) -> disclaimer -> entrance ->
- * chat. Login, the disclaimer and the referee app itself are lazy stages
+ * One continuous surface: intro -> (login) -> entrance -> chat. Login and the referee app itself are lazy stages
  * revealed in-page, so every handoff is a fold/reveal, never a route
  * change. The landing's first paint carries none of them.
  */
@@ -69,6 +69,7 @@ function LandingContent() {
           onDone={() => setStage('chat')}
         />
       )}
+      <AiNoticeSheet active={stage === 'chat'} />
       {chatMounted && (
         <div className={chatLive ? 'chat-stage chat-stage-live' : 'chat-stage'} aria-hidden={!chatLive}>
           <Suspense fallback={null}>

@@ -21,6 +21,8 @@ const ja: TranslationMap = {
     'v12.placeholder': 'ルールについて質問…',
     'v12.camera': '撮影',
     'v12.community': 'コミュニティツール（FIRST公式製品ではありません）',
+    'aiNotice.title': "ご注意",
+    'aiNotice.hint': "タップして閉じる",
     'v12.ready': '質問受付中',
     'v12.followups': '続けて質問',
     'v12.from': '提供',

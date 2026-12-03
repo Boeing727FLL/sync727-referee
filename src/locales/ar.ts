@@ -21,6 +21,8 @@ const ar: TranslationMap = {
     'v12.placeholder': 'اسأل عن قاعدة…',
     'v12.camera': 'صوّر',
     'v12.community': 'أداة مجتمعية، وليست منتجًا رسميًا من FIRST',
+    'aiNotice.title': "للعلم",
+    'aiNotice.hint': "انقر للإغلاق",
     'v12.ready': 'جاهز للأسئلة',
     'v12.followups': 'تابع السؤال',
     'v12.from': 'من',

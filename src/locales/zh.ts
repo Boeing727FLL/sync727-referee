@@ -21,6 +21,8 @@ const zh: TranslationMap = {
     'v12.placeholder': '询问规则…',
     'v12.camera': '拍照',
     'v12.community': '社区工具，非 FIRST 官方产品',
+    'aiNotice.title': "温馨提示",
+    'aiNotice.hint': "点按关闭",
     'v12.ready': '随时提问',
     'v12.followups': '继续提问',
     'v12.from': '出品',

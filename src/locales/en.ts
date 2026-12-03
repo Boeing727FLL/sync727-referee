@@ -21,6 +21,8 @@ const en: TranslationMap = {
     'v12.placeholder': 'Ask about a rule…',
     'v12.camera': 'Photo',
     'v12.community': 'Community tool, not an official FIRST product',
+    'aiNotice.title': "Good to know",
+    'aiNotice.hint': "Tap to close",
     'v12.ready': 'Ready for questions',
     'v12.followups': 'Keep asking',
     'v12.from': 'by',

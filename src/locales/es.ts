@@ -21,6 +21,8 @@ const es: TranslationMap = {
     'v12.placeholder': 'Pregunta sobre una regla…',
     'v12.camera': 'Foto',
     'v12.community': 'Herramienta comunitaria, no es un producto oficial de FIRST',
+    'aiNotice.title': "Ten en cuenta",
+    'aiNotice.hint': "Toca para cerrar",
     'v12.ready': 'Listo para preguntas',
     'v12.followups': 'Sigue preguntando',
     'v12.from': 'de',

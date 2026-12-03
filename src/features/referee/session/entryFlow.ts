@@ -1,5 +1,5 @@
 /**
- * Entry flow state machine: intro -> disclaimer -> chat.
+ * Entry flow state machine: intro -> chat.
  *
  * The page used to track this with five booleans (showIntro, chatStarted,
  * showDisclaimer, pendingEnterChat, typewriterReady) whose combinations
@@ -10,8 +10,6 @@
 export type EntryStage =
   /** The intro takeover is up; the chat sits behind it, not started. */
   | 'intro'
-  /** The mandatory disclaimer floats over an already-mounted chat. */
-  | 'disclaimer'
   /** The chat is live and the typewriter may run. */
   | 'chat';
 
@@ -19,35 +17,29 @@ export interface EntryState {
   stage: EntryStage;
   /** Arrived via ?enter=chat: the URL still needs cleaning on confirm. */
   pendingEnterChat: boolean;
-  /** The disclaimer was accepted at least once this mount. */
+  /** The chat is open, so the typewriter may run. */
   typewriterReady: boolean;
 }
 
-/** First paint: ?enter=chat + saved session lands directly on the disclaimer. */
+/** First paint: ?enter=chat + saved session lands directly in the chat. */
 export function initialEntryState(autoEnter: boolean): EntryState {
   return autoEnter
-    ? { stage: 'disclaimer', pendingEnterChat: true, typewriterReady: false }
+    ? { stage: 'chat', pendingEnterChat: false, typewriterReady: true }
     : { stage: 'intro', pendingEnterChat: false, typewriterReady: false };
 }
 
 /**
- * The intro CTA: a live session goes to the disclaimer; everyone else is
+ * The intro CTA: a live session goes straight to the chat; everyone else is
  * routed to the login page (navigation is the caller's side effect).
  */
 export function introContinue(state: EntryState, sessionAlive: boolean): { next: EntryState; navigateToLogin: boolean } {
   if (state.stage !== 'intro') return { next: state, navigateToLogin: false };
   if (!sessionAlive) return { next: state, navigateToLogin: true };
-  return { next: { ...state, stage: 'disclaimer' }, navigateToLogin: false };
+  return { next: { stage: 'chat', pendingEnterChat: false, typewriterReady: true }, navigateToLogin: false };
 }
 
-/** Disclaimer accepted: the chat is fully live, URL-cleaning flag consumed. */
-export function disclaimerConfirm(state: EntryState): EntryState {
-  if (state.stage !== 'disclaimer') return state;
-  return { stage: 'chat', pendingEnterChat: false, typewriterReady: true };
-}
-
-/** The landing walked intro -> login -> disclaimer itself and mounts the
- *  chat directly live (embedded same-page flow): no intro, no gate,
+/** The landing walked intro -> login itself and mounts the
+ *  chat directly live (embedded same-page flow): no intro,
  *  typewriter allowed from the first frame. */
 export function enteredChatState(): EntryState {
   return { stage: 'chat', pendingEnterChat: false, typewriterReady: true };
@@ -60,11 +52,10 @@ export function exitToIntro(): EntryState {
 
 /** ?enter=chat arriving while mounted with a live session. */
 export function enterFromUrl(state: EntryState): EntryState {
-  return { ...state, stage: 'disclaimer', pendingEnterChat: true };
+  return { ...state, stage: 'chat', pendingEnterChat: false, typewriterReady: true };
 }
 
 // ---- Derived view booleans (what the render tree reads) --------------------
 
 export const showIntro = (s: EntryState) => s.stage === 'intro';
 export const chatStarted = (s: EntryState) => s.stage !== 'intro';
-export const showDisclaimer = (s: EntryState) => s.stage === 'disclaimer';

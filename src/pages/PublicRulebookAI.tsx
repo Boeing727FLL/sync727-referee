@@ -3,7 +3,7 @@
  *
  * ARCHITECTURE MAP (top to bottom):
  *   1. Identity & session   — who is signed in, single-device lock, presence
- *   2. Entry flow           — intro -> mandatory disclaimer -> chat (or straight
+ *   2. Entry flow           — intro -> chat (or straight
  *                             back in via ?enter=chat after login)
  *   3. Chat engine          — messages, streaming send/stop, typewriter effect
  *   4. Rulebook management  — R2 file list, season detection, owner uploads
@@ -25,11 +25,8 @@ import { ensureSeasonIdentity, useSeasonIdentity } from '../features/referee/sea
 import { useAuth } from '../hooks/useAuth';
 import { useLanguage } from '../hooks/useLanguage';
 import ConfirmationModal from '../features/referee/ui/ConfirmationModal';
+import AiNoticeSheet from '../features/referee/ui/AiNoticeSheet';
 import IntroScreen from '../features/referee/ui/IntroScreen';
-import MandatoryDisclaimerModal from '../features/referee/ui/MandatoryDisclaimerModal';
-import TermsGateModal from '../features/referee/ui/TermsGate';
-import { acceptedLocally, acceptedOnServer, recordAcceptance } from '../legal/termsAcceptance';
-import ParticleBurst from '../features/referee/ui/ParticleBurst';
 import { isCurrentUserOwner } from '../lib/owner';
 import { subscribeChatQuota, type ChatQuotaStatus } from '../lib/chatQuota';
 import type { RefereeDisplayUser, RulebookFile } from '../features/referee/types';
@@ -44,13 +41,11 @@ import {
 } from '../features/referee/session/accountDeletion';
 import {
   chatStarted as entryChatStarted,
-  disclaimerConfirm,
   enterFromUrl,
   exitToIntro,
   enteredChatState,
   initialEntryState,
   introContinue,
-  showDisclaimer as entryShowDisclaimer,
   showIntro as entryShowIntro,
   type EntryState,
 } from '../features/referee/session/entryFlow';
@@ -185,12 +180,10 @@ export default function PublicRulebookAI({ entryStart, onNavigateOut }: { entryS
     showJudgeCorrections, setShowJudgeCorrections,
     showFeedback, setShowFeedback,
   } = useOverlays();
-  const [termsOk, setTermsOk] = useState<boolean>(() => acceptedLocally());
-  useEffect(() => { if (!termsOk) void acceptedOnServer().then(ok => { if (ok) setTermsOk(true); }); }, [termsOk]);
   // In-site toast (replaces blocking alert popups).
   const { toast, showToast } = useTransientToast();
 
-  // ===== 3. Entry flow: intro -> mandatory disclaimer -> chat.
+  // ===== 3. Entry flow: intro -> chat.
   // First paint: if we arrived via ?enter=chat with saved auth in localStorage,
   // start inside the chat immediately so there is no intro flash while
   // Firebase Auth restores asynchronously. The effect below confirms and
@@ -202,14 +195,13 @@ export default function PublicRulebookAI({ entryStart, onNavigateOut }: { entryS
       return hasSavedRefereeSession();
     } catch { return false; }
   });
-  // Entry flow (intro -> disclaimer -> chat) as one state machine; the
+  // Entry flow (intro -> chat) as one state machine; the
   // render tree reads derived booleans (see entryFlow.ts).
   // Embedded same-page flow: the landing already walked intro -> login ->
   // disclaimer, so the chat mounts live with no intro takeover and no gate.
   const [entry, setEntry] = useState<EntryState>(() => (entryStart === 'chat' ? enteredChatState() : initialEntryState(autoEnter)));
   const showIntro = entryShowIntro(entry);
   const chatStarted = entryChatStarted(entry);
-  const showDisclaimer = entryShowDisclaimer(entry);
   // Dark settle veil: completes the login transition. Fades out over the
   // freshly mounted chat while the disclaimer descends above it - no flash.
   const [enterFlash, setEnterFlash] = useState<boolean>(() => entryStart === 'chat' ? false : autoEnter);
@@ -272,7 +264,7 @@ export default function PublicRulebookAI({ entryStart, onNavigateOut }: { entryS
       .catch(() => {});
   }, []);
 
-  // Auto-enter chat after login — always show mandatory disclaimer before entering.
+  // Auto-enter chat after login.
   // The intro is hidden right away so the disclaimer sits over the referee
   // itself, never over the intro screen.
   // Listens to location.search too: the URL can change while mounted, and the
@@ -286,24 +278,6 @@ export default function PublicRulebookAI({ entryStart, onNavigateOut }: { entryS
   }, [user, hasGoogleToken, sessionAlive, location.search]);
 
   const typewriterReady = entry.typewriterReady;
-
-  // Particle handoff: confirming the gate bursts the disclaimer's own
-  // elements into blue/red embers (the chat backdrop's energy colors) on a
-  // canvas ABOVE the exiting stage, so they keep drifting over the freshly
-  // revealed chat. Reduced motion skips the burst.
-  const [entryBurst, setEntryBurst] = useState(false);
-  const handleDisclaimerConfirm = () => {
-    // No animation on the chat itself. The disclaimer modal slides down
-    // beautifully and the chat is simply already there underneath it.
-    const reduce = typeof window !== 'undefined'
-      && typeof window.matchMedia === 'function'
-      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduce) setEntryBurst(true);
-    if (entry.pendingEnterChat) {
-      window.history.replaceState({}, '', '/');
-    }
-    setEntry(disclaimerConfirm);
-  };
 
   const handleIntroContinue = () => {
     const step = introContinue(entry, sessionAlive);
@@ -881,9 +855,7 @@ export default function PublicRulebookAI({ entryStart, onNavigateOut }: { entryS
         )}
       </AnimatePresence>
 
-      <TermsGateModal isOpen={showDisclaimer && !termsOk} onAccept={() => { void recordAcceptance(); setTermsOk(true); }} />
-      <MandatoryDisclaimerModal isOpen={showDisclaimer && termsOk} onConfirm={handleDisclaimerConfirm} t={t} />
-      {entryBurst && <ParticleBurst onDone={() => setEntryBurst(false)} />}
+      <AiNoticeSheet active={entryStart !== 'chat' && chatStarted} />
       <Suspense fallback={null}>
       {showPrivacy && <PrivacyModal isOpen onClose={() => setShowPrivacy(false)} />}
       {showTerms && <PrivacyModal isOpen kind="terms" onClose={() => setShowTerms(false)} />}

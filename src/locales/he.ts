@@ -21,6 +21,8 @@ const he: TranslationMap = {
     'v12.placeholder': 'שאלו על חוק…',
     'v12.camera': 'צלם',
     'v12.community': 'כלי קהילתי, לא מוצר רשמי של FIRST',
+    'aiNotice.title': "שימו לב",
+    'aiNotice.hint': "הקישו כדי לסגור",
     'v12.ready': 'מוכן לשאלות',
     'v12.followups': 'אפשר להמשיך לשאול',
     'v12.from': 'מבית',

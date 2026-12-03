@@ -2,14 +2,12 @@
  * V12Landing - the whole pre-chat surface from the approved v12 video:
  * an FLL robot drives in on FIRST-colored tire tracks and reveals the logo,
  * the logo rises and one glass card takes over with a diagonal split panel
- * that sweeps between sign-in, sign-up and the mandatory disclaimer, while
+ * that sweeps between sign-in, sign-up and the chat, while
  * the referee character reacts (covers his eyes on the password, cheers on
  * confirm) and is then carried into the chat greeting.
  *
  * No Firebase here: the auth form is a lazy chunk (warmed during the intro).
  */
-import { TermsGateBody } from '../referee/ui/TermsGate';
-import { acceptedLocally, acceptedOnServer, recordAcceptance } from '../../legal/termsAcceptance';
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Referee, { type RefereePose } from './Referee';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -31,7 +29,7 @@ type Props = {
   /** 'login' starts directly on the card (deep link / kicked session). */
   start?: 'intro' | 'login';
   onWarm?: () => void;
-  /** Fresh login succeeded: the chat can start mounting behind the disclaimer. */
+  /** Fresh login succeeded: the chat can start mounting behind the intro. */
   onAuthed: () => void;
   /** Disclaimer confirmed: reveal the chat now. */
   onConfirm: () => void;
@@ -90,15 +88,7 @@ export default function V12Landing({ signedIn, start = 'intro', onWarm, onAuthed
   const reduce = useRef(reduceMotion() || !canAnimate()).current;
   const skipIntro = reduce || start === 'login';
   const [phase, setPhase] = useState<'intro' | 'card' | 'leaving'>(skipIntro ? 'card' : 'intro');
-  const [view, setView] = useState<'auth' | 'terms' | 'disclaimer'>(signedIn ? (acceptedLocally() ? 'disclaimer' : 'terms') : 'auth');
-  // New device: the profile may already hold an acceptance - skip the gate if so.
-  useEffect(() => {
-    if (view !== 'terms') return;
-    let live = true;
-    void acceptedOnServer().then(ok => { if (ok && live) sweep('top', () => { setView('disclaimer'); setBcls('is-read'); }); });
-    return () => { live = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view === 'terms']);
+  const [view, setView] = useState<'auth' | 'enter'>(signedIn ? 'enter' : 'auth');
   const [size, setSize] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
   const logoRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
@@ -231,7 +221,7 @@ export default function V12Landing({ signedIn, start = 'intro', onWarm, onAuthed
     setPhase('card');
   };
 
-  // Buddy entrance + disclaimer reading once the card is up.
+  // Buddy entrance  once the card is up.
   useEffect(() => {
     if (phase !== 'card') return;
     if (reduce) return;
@@ -258,13 +248,9 @@ export default function V12Landing({ signedIn, start = 'intro', onWarm, onAuthed
     onAuthed();
     buddy.cover(false);
     setLook(null);
-    sweep('top', () => { if (acceptedLocally()) { setView('disclaimer'); setBcls('is-read'); } else setView('terms'); });
+    sweep('top', () => { setView('enter'); setBcls('is-read'); });
   };
-  const acceptTerms = () => {
-    void recordAcceptance();
-    sweep('top', () => { setView('disclaimer'); setBcls('is-read'); });
-  };
-  useEffect(() => { if (view === 'disclaimer' && phase === 'card' && signedIn) later(() => setBcls('is-read'), 900); }, [view, phase, signedIn]);
+  useEffect(() => { if (view === 'enter' && phase === 'card' && signedIn) later(() => setBcls('is-read'), 900); }, [view, phase, signedIn]);
 
   const [pressed, setPressed] = useState(false);
   const confirm = () => {
@@ -295,10 +281,11 @@ export default function V12Landing({ signedIn, start = 'intro', onWarm, onAuthed
     }, 560);
   };
 
+  // No gate: a visitor with a session goes from the intro straight into the chat.
+  useEffect(() => { if (view === 'enter' && phase === 'card' && signedIn) confirm(); }, [view, phase, signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const paths = trackPaths(size.w, size.h);
   const colors = ['#FF474D', '#F2F5FA', '#4DA3F0'];
-  const body = t('disclaimerPopup.body');
-  const hlAt = body.indexOf('תמיד');
   return (
     <div className={`v12-root v12-land ${phase === 'leaving' ? 'is-leaving' : ''}`} dir={isRTL ? 'rtl' : 'ltr'} data-phase={phase} data-view={view}>
       <div className="v12-bg" />
@@ -334,16 +321,7 @@ export default function V12Landing({ signedIn, start = 'intro', onWarm, onAuthed
             <div ref={cardRef} className="v12-card v12-glass">
               <div ref={pnlRef} className="v12-pnl" data-pos="top" />
               <div ref={cinRef} className="v12-cin">
-                {view === 'terms' ? (
-                  <TermsGateBody onAccept={acceptTerms} />
-                ) : view === 'disclaimer' ? (
-                  <>
-                    <div className="v12-ph"><h2>{t('disclaimerPopup.title').replace(/\.?$/, '.')}</h2></div>
-                    <p className="v12-dp">{hlAt > 0 ? <>{body.slice(0, hlAt)}<b>{body.slice(hlAt)}</b></> : body}</p>
-                    <button type="button" className={`v12-go ${pressed ? 'is-press' : ''}`} onClick={confirm} autoFocus>{t('disclaimerPopup.confirm')}</button>
-                    <div className="v12-hint">{t('disclaimerPopup.hint')}</div>
-                  </>
-                ) : (
+                {view === 'enter' ? null : (
                   <Suspense fallback={<div className="v12-ph"><h2>ברוכים השבים.</h2><div className="s">{t('app.cardSub')}</div></div>}>
                     <V12AuthForm buddy={buddy} sweep={sweep} onSuccess={handleAuthed} />
                   </Suspense>
