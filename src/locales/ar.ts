@@ -27,6 +27,7 @@ const ar: TranslationMap = {
     'chat.quotaRemaining': 'متبقي {remaining} من أصل {limit} سؤالًا خلال 24 ساعة',
     'chat.quotaExhausted': 'لقد وصلت إلى حد {limit} سؤالًا خلال 24 ساعة. حاول مجددًا بعد {time}.',
     'chat.quotaUnavailable': 'تعذر التحقق من حد الأسئلة الآن. حاول مجددًا بعد قليل.',
+    'chat.globalCapReached': "وصل الحكم اليوم إلى الحد الإجمالي للجميع. حاولوا مجددًا لاحقًا.",
         'chat.heroDesc': "أي قاعدة، في أي مرحلة، من أي مكان - فقط اسأل.",
     'chat.suggestion1': 'هل يجب تنفيذ المهام بالترتيب؟',
     'chat.suggestion2': 'ماذا يحدث عند لمس الروبوت خارج القاعدة؟',

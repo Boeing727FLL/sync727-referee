@@ -38,6 +38,8 @@ type Props = {
   displayUser: RefereeDisplayUser;
   gravatarPic: string;
   isOwner: boolean;
+  /** Anonymous guest: no account, so no logout or account deletion. */
+  isGuest?: boolean;
   t: (key: string) => string;
   language: LanguageCode;
   languages: { code: LanguageCode; native: string; english: string }[];
@@ -52,7 +54,7 @@ type Props = {
   onLogs: () => void;
 };
 
-export default function UserMenu({ displayUser, gravatarPic, isOwner, t, language, languages, setLanguage, isRTL, showToast, onLogout, onDeleteAccount, onPrivacy, onTerms, onSettings, onLogs }: Props) {
+export default function UserMenu({ displayUser, gravatarPic, isOwner, isGuest = false, t, language, languages, setLanguage, isRTL, showToast, onLogout, onDeleteAccount, onPrivacy, onTerms, onSettings, onLogs }: Props) {
   const [showUserMenu, setShowUserMenu] = useState<boolean>(false);
   // The menu drills into sub-pages in place (iOS-style), e.g. language.
   const [menuPage, setMenuPage] = useState<'main' | 'lang'>('main');
@@ -125,6 +127,7 @@ export default function UserMenu({ displayUser, gravatarPic, isOwner, t, languag
               </div>
             </div>
             <div className="p-2 space-y-1">
+              {!isGuest && (<>
               <button
                 onClick={() => {
                   setShowUserMenu(false);
@@ -146,6 +149,7 @@ export default function UserMenu({ displayUser, gravatarPic, isOwner, t, languag
                 {t('common.deleteAccount')}
               </button>
               <div className="h-px bg-white/[0.08] my-1" />
+              </>)}
               <button
                 onClick={() => {
                   setShowUserMenu(false);

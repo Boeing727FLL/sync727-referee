@@ -65,3 +65,28 @@ test('feedback: valid entry accepted; bad rating or createdAt rejected', async (
   await assertFails(Promise.resolve(push(ref(asUser('u1'), 'referee/feedback'), { ...ok, rating: 0, createdAt: Date.now() })));
   await assertFails(Promise.resolve(push(ref(asUser('u1'), 'referee/feedback'), { ...ok, createdAt: 'just now' })));
 });
+
+// --- guests: anonymous Firebase users (signed in, but the token has no email) ---
+const asGuest = (uid: string) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } } as never).database();
+
+test('guest: can log a question, count it (+1 only) and keep own presence/session', async () => {
+  await assertSucceeds(Promise.resolve(push(ref(asGuest('g1'), 'referee/logs'), { ...validLog(Date.now()), uid: 'g1' })));
+  await assertFails(Promise.resolve(push(ref(asGuest('g1'), 'referee/logs'), { ...validLog(Date.now()), uid: 'someone-else' })));
+  await assertSucceeds(set(ref(asGuest('g1'), 'referee/stats/totalQuestions'), 1));
+  await assertSucceeds(set(ref(asGuest('g1'), 'referee/stats/totalQuestions'), 2));
+  await assertFails(set(ref(asGuest('g1'), 'referee/stats/totalQuestions'), 50));
+  await assertSucceeds(set(ref(asGuest('g1'), 'referee/stats/perUser/g1'), 1));
+  await assertSucceeds(set(ref(asGuest('g1'), 'referee/stats/perUser/g1'), 2));
+  await assertFails(set(ref(asGuest('g1'), 'referee/stats/perUser/g1'), 40));
+  await assertFails(set(ref(asGuest('g1'), 'referee/stats/perUser/g2'), 1));
+  await assertSucceeds(set(ref(asGuest('g1'), 'referee/sessions/g1'), { at: 1 }));
+  await assertFails(set(ref(asGuest('g1'), 'referee/sessions/g2'), { at: 1 }));
+});
+test('guest: cannot read the journal, feedback or stats, and is not the owner', async () => {
+  const { get } = await import('firebase/database');
+  await assertFails(get(ref(asGuest('g1'), 'referee/logs')));
+  await assertFails(get(ref(asGuest('g1'), 'referee/feedback')));
+  await assertFails(get(ref(asGuest('g1'), 'referee/stats')));
+  await assertFails(set(ref(asGuest('g1'), 'referee/meta/maintenance'), true));
+  await assertFails(set(ref(asGuest('g1'), 'referee/secrets/journalCode'), 'abc'));
+});

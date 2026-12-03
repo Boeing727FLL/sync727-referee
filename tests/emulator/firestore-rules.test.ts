@@ -163,3 +163,44 @@ test('users: cannot create with a forged uid field', async () => {
   // unchecked at create - a signed-in user can plant users docs at arbitrary
   // ids with arbitrary role values.
 });
+
+// --- guests (anonymous sign-in: signed in, no email in the token) and the global cap ---
+const asGuest = (uid: string) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } } as never).firestore();
+
+test('guest: quota, key pool read, own profile; but never owner powers', async () => {
+  const g = asGuest('g1');
+  await assertSucceeds(setDoc(doc(g, 'chat_quota/g1'), { count: 1, windowStart: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(g, 'chat_quota/g1'), { count: 2 }));
+  await assertFails(updateDoc(doc(g, 'chat_quota/g1'), { count: 9 }));
+  await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'secrets/api_keys'), { gemini_keys: ['x'] }); });
+  await assertSucceeds(getDoc(doc(g, 'secrets/api_keys')));
+  await assertFails(setDoc(doc(g, 'secrets/api_keys'), { gemini_keys: ['mine'] }));
+  await assertSucceeds(setDoc(doc(g, 'users/g1'), { uid: 'g1', name: 'אורח', email: '', role: 'member' }));
+  await assertSucceeds(setDoc(doc(g, 'users/g1'), { uid: 'g1', termsVersion: '2026-09' }, { merge: true }));
+  await assertFails(setDoc(doc(g, 'users/g1'), { uid: 'g1', role: 'admin' }, { merge: true }));
+  await assertFails(getDocs(collection(g, 'users')));
+  await assertFails(setDoc(doc(g, 'app_config/x'), { a: 1 }));
+  await assertFails(getDoc(doc(g, 'app_passwords/x')));
+});
+
+test('global cap: strictly +1 per question, hard stop at 1500, resets only after 24h', async () => {
+  const g = asGuest('g1');
+  const h = asGuest('g2');
+  await assertFails(setDoc(doc(g, 'chat_quota_global/total'), { count: 5, windowStart: serverTimestamp() }));
+  await assertFails(setDoc(doc(g, 'chat_quota_global/other'), { count: 1, windowStart: serverTimestamp() }));
+  await assertSucceeds(setDoc(doc(g, 'chat_quota_global/total'), { count: 1, windowStart: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(h, 'chat_quota_global/total'), { count: 2 }));
+  await assertFails(updateDoc(doc(h, 'chat_quota_global/total'), { count: 2 }));
+  await assertFails(updateDoc(doc(h, 'chat_quota_global/total'), { count: 100 }));
+  await assertFails(updateDoc(doc(h, 'chat_quota_global/total'), { count: 1 }));
+  await assertFails(deleteDoc(doc(h, 'chat_quota_global/total')));
+  await assertFails(getDocs(collection(h, 'chat_quota_global')));
+  // at the cap: the 1501st question is refused, even inside the window
+  const now = Timestamp.now();
+  await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'chat_quota_global/total'), { count: 1500, windowStart: now }); });
+  await assertFails(updateDoc(doc(g, 'chat_quota_global/total'), { count: 1501 }));
+  // an expired window may restart at 1, never at another number
+  await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'chat_quota_global/total'), { count: 1500, windowStart: Timestamp.fromMillis(Date.now() - 25 * 3600 * 1000) }); });
+  await assertFails(updateDoc(doc(g, 'chat_quota_global/total'), { count: 7, windowStart: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(g, 'chat_quota_global/total'), { count: 1, windowStart: serverTimestamp() }));
+});

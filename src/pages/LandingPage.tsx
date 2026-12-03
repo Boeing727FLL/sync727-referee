@@ -28,6 +28,9 @@ export function hasSavedSession() {
 
 type Stage = 'landing' | 'entering' | 'chat';
 
+/** Owner entry: `/?login=1` (or `/login`) shows the email login instead of the silent guest entry. */
+const ownerLoginRequested = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('login');
+
 function LandingContent() {
   const [stage, setStage] = useState<Stage>('landing');
   // Remount key + start point for the landing (logout -> intro, kicked -> login).
@@ -35,17 +38,21 @@ function LandingContent() {
     key: 0,
     start: (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('login') ? 'login' : 'intro') as 'intro' | 'login',
   }));
-  const [signedIn, setSignedIn] = useState(hasSavedSession);
+  // Visitors never see a login: the guest session is created silently while the
+  // intro plays. Only the owner entry (?login=1) starts on the login card.
+  const [signedIn, setSignedIn] = useState(() => !ownerLoginRequested());
   const [chatMounted, setChatMounted] = useState(false);
 
   // The chat mounts hidden behind the disclaimer so it is live and settled
   // before the card lifts off - no loading screen between them.
   const mountChat = () => {
     void refereeImport();
-    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('login')) {
+    if (ownerLoginRequested()) {
       window.history.replaceState({}, '', '/');
     }
-    setChatMounted(true);
+    // Guest sign-in finishes before the chat mounts so keys and quota have a uid.
+    // If it fails (offline, provider off) the chat still mounts and reports it itself.
+    void import('../lib/anonymousSession').then(m => m.ensureAnonymousSession()).finally(() => setChatMounted(true));
   };
 
   const chatLive = stage === 'entering' || stage === 'chat';
@@ -66,7 +73,7 @@ function LandingContent() {
         <div className={chatLive ? 'chat-stage chat-stage-live' : 'chat-stage'} aria-hidden={!chatLive}>
           <Suspense fallback={null}>
             <EmbeddedReferee onNavigateOut={(to) => {
-              setSignedIn(hasSavedSession());
+              setSignedIn(to !== '/login');
               setChatMounted(false);
               setLanding(l => ({ key: l.key + 1, start: to === '/login' ? 'login' : 'intro' }));
               setStage('landing');

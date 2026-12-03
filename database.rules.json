@@ -4,72 +4,72 @@
       "meta": {
         ".read": "auth != null",
         "feedbackResetAt": {
-          ".write": "auth != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com' && auth.token.email_verified === true",
+          ".write": "auth != null && (auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com') && auth.token.email_verified === true",
           ".validate": "newData.isNumber()"
         },
         "maintenance": {
           ".read": true,
-          ".write": "auth != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com' && auth.token.email_verified === true",
+          ".write": "auth != null && (auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com') && auth.token.email_verified === true",
           ".validate": "newData.isBoolean()"
         }
       },
       "stats": {
-        ".read": "auth != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com' && auth.token.email_verified === true",
-        ".write": "auth != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com' && auth.token.email_verified === true",
+        ".read": "auth != null && (auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com') && auth.token.email_verified === true",
+        ".write": "auth != null && (auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com') && auth.token.email_verified === true",
         "totalQuestions": {
           ".write": "auth != null",
-          ".validate": "newData.isNumber() && newData.val() >= 0 && (auth.token.email.toLowerCase() === 'boeing727.il@gmail.com' || !data.exists() || newData.val() === data.val() + 1)"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && ((auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com') || !data.exists() || newData.val() === data.val() + 1)"
         },
         "perUser": {
           "$uid": {
-            ".write": "auth != null && (auth.uid === $uid || auth.token.email.toLowerCase() === 'boeing727.il@gmail.com')",
-            ".validate": "newData.val() === null || (newData.isNumber() && newData.val() >= 0 && (auth.token.email.toLowerCase() === 'boeing727.il@gmail.com' || !data.exists() || newData.val() === data.val() + 1))"
+            ".write": "auth != null && (auth.uid === $uid || (auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com'))",
+            ".validate": "newData.val() === null || (newData.isNumber() && newData.val() >= 0 && ((auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com') || !data.exists() || newData.val() === data.val() + 1))"
           }
         },
         "refereeUsers": {
           "$uid": {
-            ".write": "auth != null && (auth.uid === $uid || auth.token.email.toLowerCase() === 'boeing727.il@gmail.com')",
+            ".write": "auth != null && (auth.uid === $uid || (auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com'))",
             ".validate": "newData.val() === null || newData.isNumber()"
           }
         }
       },
       "logs": {
-        ".read": "auth != null && ((auth.token.email.toLowerCase() === 'boeing727.il@gmail.com' && auth.token.email_verified === true) || (root.child('referee/secrets/journalCode').exists() && root.child('referee/journalAccess/' + auth.uid + '/code').val() === root.child('referee/secrets/journalCode').val() && root.child('referee/journalAccess/' + auth.uid + '/at').val() > now - 600000))",
+        ".read": "auth != null && (((auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com') && auth.token.email_verified === true) || (root.child('referee/secrets/journalCode').exists() && root.child('referee/journalAccess/' + auth.uid + '/code').val() === root.child('referee/secrets/journalCode').val() && root.child('referee/journalAccess/' + auth.uid + '/at').val() > now - 600000))",
         ".indexOn": [
           "createdAt"
         ],
         "$logId": {
-          ".write": "auth != null && ((!data.exists() && newData.exists()) || (auth.token.email.toLowerCase() === 'boeing727.il@gmail.com' && auth.token.email_verified === true))",
+          ".write": "auth != null && ((!data.exists() && newData.exists()) || ((auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com') && auth.token.email_verified === true))",
           ".validate": "newData.val() === null || (newData.hasChildren(['question', 'uid', 'createdAt']) && newData.child('createdAt').isNumber() && newData.child('question').isString() && newData.child('question').val().length > 0 && newData.child('question').val().length < 2000 && (!newData.hasChild('answer') || (newData.child('answer').isString() && newData.child('answer').val().length < 20000)) && (!newData.hasChild('uid') || newData.child('uid').val() === auth.uid || newData.child('uid').val() === 'anon'))"
         }
       },
       "feedback": {
-        ".read": "auth != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com' && auth.token.email_verified === true",
+        ".read": "auth != null && (auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com') && auth.token.email_verified === true",
         ".indexOn": [
           "createdAt"
         ],
         "$fbId": {
-          ".write": "auth != null && ((!data.exists() && newData.exists()) || (auth.token.email.toLowerCase() === 'boeing727.il@gmail.com' && auth.token.email_verified === true))",
+          ".write": "auth != null && ((!data.exists() && newData.exists()) || ((auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com') && auth.token.email_verified === true))",
           ".validate": "newData.val() === null || (newData.hasChildren(['rating', 'uid', 'createdAt']) && newData.child('createdAt').isNumber() && newData.child('rating').isNumber() && newData.child('rating').val() >= 1 && newData.child('rating').val() <= 5 && (!newData.hasChild('improvements') || (newData.child('improvements').isString() && newData.child('improvements').val().length < 2000)) && (!newData.hasChild('uid') || newData.child('uid').val() === auth.uid || newData.child('uid').val() === 'anon'))"
         }
       },
       "presence": {
-        ".read": "auth != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com' && auth.token.email_verified === true",
+        ".read": "auth != null && (auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com') && auth.token.email_verified === true",
         "$sessionId": {
-          ".write": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid || auth.token.email.toLowerCase() === 'boeing727.il@gmail.com')",
+          ".write": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid || (auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com'))",
           ".validate": "newData.val() === null || (newData.hasChildren(['uid']) && newData.child('uid').val() === auth.uid && (!newData.hasChild('onlineAt') || newData.child('onlineAt').isNumber()) && (!newData.hasChild('deviceId') || newData.child('deviceId').isString()))"
         }
       },
       "sessions": {
-        ".read": "auth != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com' && auth.token.email_verified === true",
+        ".read": "auth != null && (auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com') && auth.token.email_verified === true",
         "$uid": {
-          ".read": "auth != null && (auth.uid === $uid || (auth.token.email.toLowerCase() === 'boeing727.il@gmail.com' && auth.token.email_verified === true))",
-          ".write": "auth != null && (auth.uid === $uid || (auth.token.email.toLowerCase() === 'boeing727.il@gmail.com' && auth.token.email_verified === true))"
+          ".read": "auth != null && (auth.uid === $uid || ((auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com') && auth.token.email_verified === true))",
+          ".write": "auth != null && (auth.uid === $uid || ((auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com') && auth.token.email_verified === true))"
         }
       },
       "secrets": {
         ".read": false,
-        ".write": "auth != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com' && auth.token.email_verified === true",
+        ".write": "auth != null && (auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com') && auth.token.email_verified === true",
         "journalCode": {
           ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 64"
         },
@@ -79,7 +79,7 @@
       },
       "journalAccess": {
         "$uid": {
-          ".read": "auth != null && (auth.uid === $uid || (auth.token.email.toLowerCase() === 'boeing727.il@gmail.com' && auth.token.email_verified === true))",
+          ".read": "auth != null && (auth.uid === $uid || ((auth.token.email != null && auth.token.email.toLowerCase() === 'boeing727.il@gmail.com') && auth.token.email_verified === true))",
           ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('referee/secrets/journalCode').exists() && newData.child('code').val() === root.child('referee/secrets/journalCode').val() && newData.child('at').val() === now))",
           ".validate": "!newData.exists() || newData.hasChildren(['code', 'at'])",
           "code": {

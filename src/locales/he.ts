@@ -27,6 +27,7 @@ const he: TranslationMap = {
     'chat.quotaRemaining': 'נותרו {remaining} מתוך {limit} שאלות ב-24 שעות',
     'chat.quotaExhausted': 'הגעתם למכסה של {limit} שאלות ב-24 שעות. אפשר לנסות שוב אחרי {time}.',
     'chat.quotaUnavailable': 'אי אפשר לאמת כרגע את מכסת השאלות. נסו שוב בעוד רגע.',
+    'chat.globalCapReached': "השופט הגיע היום למכסה הכוללת של כולם. נסו שוב מאוחר יותר.",
         'chat.heroDesc': 'שופט הזירה שלכם, 24/7 - לכל שאלה על משחק הרובוט.',
     'chat.suggestion1': 'חייבים לעשות את המשימות לפי הסדר?',
     'chat.suggestion2': 'מה קורה אם נוגעים ברובוט מחוץ לבית?',

@@ -9,6 +9,7 @@ service cloud.firestore {
 
     function isOwner() {
       return request.auth != null
+        && 'email' in request.auth.token
         && request.auth.token.email.lower() == 'boeing727.il@gmail.com';
     }
 
@@ -63,6 +64,34 @@ service cloud.firestore {
         && request.resource.data.count is int
         && request.resource.data.count >= 1
         && request.resource.data.count <= 55
+        && (
+          ((request.time - resource.data.windowStart) < duration.value(24, 'h')
+            && request.resource.data.count == resource.data.count + 1
+            && request.resource.data.windowStart == resource.data.windowStart)
+          ||
+          ((request.time - resource.data.windowStart) >= duration.value(24, 'h')
+            && request.resource.data.count == 1
+            && request.resource.data.windowStart == request.time)
+        );
+      allow delete: if false;
+    }
+
+    // Shared daily budget for ALL guests together (guest ids are free to mint,
+    // so this bounds what a bypass can burn). One doc, strictly +1 per question
+    // inside a rolling 24h window, capped at 1500 - keep in sync with
+    // GLOBAL_DAILY_CHAT_LIMIT in src/lib/chatQuotaCore.ts. The owner never writes it.
+    match /chat_quota_global/{docId} {
+      allow get: if isSignedIn() && docId == 'total';
+      allow list: if false;
+      allow create: if isSignedIn() && docId == 'total'
+        && request.resource.data.keys().hasOnly(['count', 'windowStart'])
+        && request.resource.data.count == 1
+        && request.resource.data.windowStart == request.time;
+      allow update: if isSignedIn() && docId == 'total'
+        && request.resource.data.keys().hasOnly(['count', 'windowStart'])
+        && request.resource.data.count is int
+        && request.resource.data.count >= 1
+        && request.resource.data.count <= 1500
         && (
           ((request.time - resource.data.windowStart) < duration.value(24, 'h')
             && request.resource.data.count == resource.data.count + 1

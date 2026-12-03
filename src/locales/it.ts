@@ -27,6 +27,7 @@ const it: TranslationMap = {
     'chat.quotaRemaining': 'Restano {remaining} domande su {limit} ogni 24 ore',
     'chat.quotaExhausted': 'Hai raggiunto il limite di {limit} domande in 24 ore. Riprova dopo le {time}.',
     'chat.quotaUnavailable': 'Al momento non è possibile verificare il limite di domande. Riprova tra poco.',
+    'chat.globalCapReached': "L'arbitro ha raggiunto oggi il limite totale per tutti. Riprova più tardi.",
         'chat.heroDesc': "Qualsiasi regola, in qualsiasi fase, da ovunque - basta chiedere.",
     'chat.suggestion1': 'Bisogna fare le missioni in ordine?',
     'chat.suggestion2': 'Cosa succede se si tocca il robot fuori dalla base?',

@@ -1,9 +1,12 @@
 import './helpers/dom.ts';
-import { test } from 'node:test';
+import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { render, cleanup } from '@testing-library/react';
-import LandingPage, { hasSavedSession } from '../src/pages/LandingPage.tsx';
+// The guest sign-in must never reach the live Firebase project from tests.
+let guestSignIns = 0;
+mock.module('../src/lib/anonymousSession.ts', { namedExports: { ensureAnonymousSession: async () => { guestSignIns++; return 'g-test'; }, GUEST_NAME: 'אורח', isGuestSession: async () => true } });
+const { default: LandingPage, hasSavedSession } = await import('../src/pages/LandingPage.tsx');
 
 import { TERMS_VERSION } from '../src/legal/termsAcceptance';
 test('hasSavedSession is false with empty storage, true with a saved auth marker', () => {
@@ -21,14 +24,30 @@ test('hasSavedSession detects a persisted firebase auth user key', () => {
   localStorage.clear();
 });
 
-test('LandingPage shows the auth card in-page for signed-out visitors and sends returning users to the disclaimer', () => {
+test('LandingPage has no login for visitors: a first visit goes straight to the terms gate and starts a guest session', async () => {
   localStorage.clear();
+  guestSignIns = 0;
   const first = render(React.createElement(LandingPage));
-  // No route change: the landing stays mounted and shows the auth card view.
   assert.equal(first.container.querySelector('[data-stage]')?.getAttribute('data-stage'), 'landing');
-  assert.equal(first.container.querySelector('[data-view]')?.getAttribute('data-view'), 'auth');
+  assert.equal(first.container.querySelector('[data-view]')?.getAttribute('data-view'), 'terms');
+  assert.equal(first.container.querySelector('.v12-auth, #v12-pw'), null, 'no password field for visitors');
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(guestSignIns, 1, 'guest session requested once');
   first.unmount();
   cleanup();
+
+  // Owner entry (?login=1) still shows the email login card, without a sign-up switch.
+  window.history.pushState({}, '', '/?login=1');
+  const owner = render(React.createElement(LandingPage));
+  assert.equal(owner.container.querySelector('[data-view]')?.getAttribute('data-view'), 'auth');
+  for (let i = 0; i < 40 && !owner.container.querySelector('#v12-pw'); i++) await new Promise(r => setTimeout(r, 50));
+  const hasPw = Boolean(owner.container.querySelector('#v12-pw'));
+  const hasSignupSwitch = Boolean(owner.container.querySelector('.v12-ph .v12-lnk'));
+  owner.unmount();
+  cleanup();
+  window.history.pushState({}, '', '/');
+  assert.ok(hasPw, 'owner login has a password field');
+  assert.equal(hasSignupSwitch, false, 'no sign-up switch on the owner login');
 
   // Signed-in, terms already accepted: the disclaimer view opens on the same page, never a navigation.
   localStorage.setItem('auth_user', '{"uid":"u1"}');

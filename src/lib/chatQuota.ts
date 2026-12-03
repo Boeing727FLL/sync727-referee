@@ -8,7 +8,7 @@
  */
 import { doc, onSnapshot, runTransaction, serverTimestamp, type Timestamp } from 'firebase/firestore';
 import { db } from './firebase/firestore';
-import { CHAT_QUOTA_WINDOW_MS, DAILY_CHAT_LIMIT, decideChatQuota } from './chatQuotaCore';
+import { CHAT_QUOTA_WINDOW_MS, DAILY_CHAT_LIMIT, GLOBAL_DAILY_CHAT_LIMIT, decideChatQuota } from './chatQuotaCore';
 import { auth } from './firebase/auth';
 import { OWNER_EMAIL } from './owner';
 
@@ -24,6 +24,16 @@ export class ChatQuotaExhaustedError extends Error {
   }
 }
 
+/** The shared guest budget is used up for today (not this user's own limit). */
+export class GlobalChatCapReachedError extends Error {
+  resetAtMs: number | null;
+  constructor(resetAtMs: number | null) {
+    super('GLOBAL_DAILY_CAP_REACHED');
+    this.name = 'GlobalChatCapReachedError';
+    this.resetAtMs = resetAtMs;
+  }
+}
+
 function millis(value: unknown): number {
   return value && typeof (value as Timestamp).toMillis === 'function' ? (value as Timestamp).toMillis() : 0;
 }
@@ -34,8 +44,10 @@ export async function consumeChatQuota(uid: string, nowMs = Date.now()): Promise
   const verifiedOwner = signedIn?.uid === uid && signedIn.emailVerified && signedIn.email?.trim().toLowerCase() === OWNER_EMAIL;
   if (!uid || verifiedOwner) return null;
   const quotaRef = doc(db, 'chat_quota', uid);
+  const globalRef = doc(db, 'chat_quota_global', 'total');
   return runTransaction(db, async tx => {
     const snapshot = await tx.get(quotaRef);
+    const globalSnap = await tx.get(globalRef);
     const data = snapshot.exists() ? snapshot.data() : null;
     const decision = decideChatQuota({
       current: data ? { count: Number(data.count), windowStartMs: millis(data.windowStart) } : null,
@@ -43,6 +55,19 @@ export async function consumeChatQuota(uid: string, nowMs = Date.now()): Promise
       owner: false,
     });
     if (!decision.allowed || !decision.next) throw new ChatQuotaExhaustedError(decision.resetAtMs);
+    const globalData = globalSnap.exists() ? globalSnap.data() : null;
+    const globalDecision = decideChatQuota({
+      current: globalData ? { count: Number(globalData.count), windowStartMs: millis(globalData.windowStart) } : null,
+      nowMs,
+      owner: false,
+      limit: GLOBAL_DAILY_CHAT_LIMIT,
+    });
+    if (!globalDecision.allowed || !globalDecision.next) throw new GlobalChatCapReachedError(globalDecision.resetAtMs);
+    if (!globalSnap.exists() || globalDecision.next.windowStartMs === nowMs) {
+      tx.set(globalRef, { count: globalDecision.next.count, windowStart: serverTimestamp() });
+    } else {
+      tx.update(globalRef, { count: globalDecision.next.count });
+    }
     if (!snapshot.exists() || decision.next.windowStartMs === nowMs) {
       tx.set(quotaRef, { count: decision.next.count, windowStart: serverTimestamp() });
     } else {

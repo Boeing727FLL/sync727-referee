@@ -27,6 +27,7 @@ const ko: TranslationMap = {
     'chat.quotaRemaining': '24시간 동안 질문 {limit}개 중 {remaining}개 남음',
     'chat.quotaExhausted': '24시간 동안 질문 {limit}개 한도에 도달했습니다. {time} 이후 다시 시도해 주세요.',
     'chat.quotaUnavailable': '현재 질문 한도를 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.',
+    'chat.globalCapReached': "심판이 오늘 모두의 총 한도에 도달했습니다. 나중에 다시 시도하세요.",
         'chat.heroDesc': "어떤 규칙이든, 어느 단계든, 어디서든 - 그냥 물어보세요.",
     'chat.suggestion1': '미션을 순서대로 해야 하나요?',
     'chat.suggestion2': '베이스 밖에서 로봇을 만지면 어떻게 되나요?',

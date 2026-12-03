@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, MutableRefObject } from 'react';
-import { ChatQuotaExhaustedError, consumeChatQuota } from '../../../lib/chatQuota';
+import { ChatQuotaExhaustedError, GlobalChatCapReachedError, consumeChatQuota } from '../../../lib/chatQuota';
 import { trackQuestion, logRefereeQA } from '../../../lib/analytics';
 import type { LanguageCode } from '../../../hooks/useLanguage';
 import type { createRulebookLoadBarrier } from '../rulebook/loadBarrier';
@@ -231,7 +231,7 @@ export default function useChatConversation({
       if (isDead()) return;
       const clientLimit = consumeClientRateLimit();
       if (clientLimit.allowed) clientSlotRequestRef.current = sendRequestId;
-      let quotaError: { exhausted: boolean; resetAtMs?: number | null } | null = null;
+      let quotaError: { exhausted: boolean; resetAtMs?: number | null; globalCap?: boolean } | null = null;
       const quotaUid = resolveRefereeUid();
       if (quotaUid && requestRulebookFiles.length > 0 && clientLimit.allowed) {
         try {
@@ -243,7 +243,9 @@ export default function useChatConversation({
         } catch (error) {
           quotaError = error instanceof ChatQuotaExhaustedError
             ? { exhausted: true, resetAtMs: error.resetAtMs }
-            : { exhausted: false };
+            : error instanceof GlobalChatCapReachedError
+              ? { exhausted: false, globalCap: true }
+              : { exhausted: false };
         }
       }
       const guard = decideSendPreflight(
@@ -254,7 +256,7 @@ export default function useChatConversation({
         hourlyLimit: t('chat.guardHourlyLimit'),
           genericRateLimited: t('chat.guardRateLimited'),
           quotaExhausted: quotaMessage('chat.quotaExhausted', quotaError?.resetAtMs),
-          quotaUnavailable: quotaMessage('chat.quotaUnavailable'),
+          quotaUnavailable: quotaError?.globalCap ? t('chat.globalCapReached') : quotaMessage('chat.quotaUnavailable'),
         });
       if (isDead()) return;
       if (guard.kind === 'reject') {

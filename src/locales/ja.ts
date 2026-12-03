@@ -27,6 +27,7 @@ const ja: TranslationMap = {
     'chat.quotaRemaining': '24時間あたり残り{remaining}/{limit}問',
     'chat.quotaExhausted': '24時間あたり{limit}問の上限に達しました。{time}以降にもう一度お試しください。',
     'chat.quotaUnavailable': '現在、質問上限を確認できません。しばらくしてからもう一度お試しください。',
+    'chat.globalCapReached': "審判は本日、全員分の合計上限に達しました。後でもう一度お試しください。",
         'chat.heroDesc': "どんなルールでも、どの段階でも、どこからでも - 聞くだけ。",
     'chat.suggestion1': 'ミッションは順番通りにやらなければいけませんか？',
     'chat.suggestion2': 'ベースの外でロボットに触れるとどうなりますか？',

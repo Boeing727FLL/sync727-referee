@@ -54,3 +54,21 @@ test('abort and provider failure keep the pre-provider reservation', () => {
   assert.equal(afterAbort?.count, 1);
   assert.equal(afterProviderFailure?.count, 1);
 });
+
+test('global guest cap: counts to the cap, refuses the next, resets on the rolling window', async () => {
+  const { GLOBAL_DAILY_CHAT_LIMIT } = await import('../src/lib/chatQuotaCore.ts');
+  assert.equal(GLOBAL_DAILY_CHAT_LIMIT, 1500);
+  const last = decideChatQuota({ current: { count: 1499, windowStartMs: NOW }, nowMs: NOW + 1, owner: false, limit: GLOBAL_DAILY_CHAT_LIMIT });
+  assert.equal(last.allowed, true);
+  assert.equal(last.next?.count, 1500);
+  assert.equal(last.remaining, 0);
+  const over = decideChatQuota({ current: last.next, nowMs: NOW + 2, owner: false, limit: GLOBAL_DAILY_CHAT_LIMIT });
+  assert.equal(over.allowed, false);
+  const reset = decideChatQuota({ current: last.next, nowMs: NOW + CHAT_QUOTA_WINDOW_MS, owner: false, limit: GLOBAL_DAILY_CHAT_LIMIT });
+  assert.equal(reset.allowed, true);
+  assert.equal(reset.next?.count, 1);
+});
+
+test('the per-user limit still applies when no limit is passed', () => {
+  assert.equal(decideChatQuota({ current: { count: DAILY_CHAT_LIMIT, windowStartMs: NOW }, nowMs: NOW + 1, owner: false }).allowed, false);
+});

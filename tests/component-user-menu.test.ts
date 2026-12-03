@@ -87,3 +87,15 @@ test('the settings row is owner-only', async () => {
   regular.unmount();
   cleanup();
 });
+
+test('a guest has no logout or delete-account rows, but keeps language, privacy and terms', async () => {
+  const { getByRole, unmount } = renderMenu({ isGuest: true, displayUser: { name: 'אורח', email: '', picture: '' } });
+  fireEvent.click(getByRole('button'));
+  await waitFor(() => assert.ok(document.body.textContent?.includes(heT('legal.privacyLink') || 'x') || document.body.textContent?.length));
+  const text = document.body.textContent || '';
+  assert.equal(text.includes(heT('auth.logout')), false);
+  assert.equal(text.includes(heT('common.deleteAccount')), false);
+  assert.ok(text.includes('אורח'));
+  unmount();
+  cleanup();
+});

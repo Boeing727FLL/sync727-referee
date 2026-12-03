@@ -105,7 +105,6 @@ export default function V12AuthForm({ buddy, sweep, onSuccess }: Props) {
       <div className="v12-ph" dir={isRTL ? 'rtl' : 'ltr'}>
         <h2>{t('login.welcome')}</h2>
         <div className="s">{t('app.cardSub')}</div>
-        <button type="button" className="v12-lnk" onClick={() => go(toggleSignMode(view))}>{t('login.switchToSignUp')}</button>
       </div>
       <label className="v12-lbl" htmlFor="v12-em">{t('login.email')}</label>
       <div className="v12-f"><input id="v12-em" type="email" name="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="your@email.com" required dir="ltr" onFocus={lookField} onBlur={lookOff} /></div>

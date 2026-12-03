@@ -8,9 +8,9 @@ This guide explains where behavior lives and what must stay off the startup path
 2. `src/App.tsx` is a route shell. Any path the router does not own (`/`, `/index.html`, stray paths) renders `src/pages/LandingPage.tsx` with only language state; it deliberately does not initialize Firebase, the router, or app code.
 3. Router paths (`src/routePaths.ts`) lazy-load through `src/lib/lazyWithReload.ts`:
    - `/app` -> `src/pages/RefereeApp.tsx`, which installs language/auth providers around `src/pages/PublicRulebookAI.tsx`, the referee screen coordinator.
-   - `/login` -> `src/RouterApp.tsx` redirects the legacy standalone-login URL to `/?login=1`, which opens the landing directly on its login stage.
+   - `/login` -> `src/RouterApp.tsx` redirects to `/?login=1`, the hidden owner entry: the landing opens on the email login (no sign-up). Visitors never see a login.
    - `/privacy` and `/terms` -> `src/pages/PrivacyPage.tsx`.
-4. The landing page itself is one continuous surface: intro -> login -> disclaimer -> chat, built from `src/features/v12/` (V12Landing, V12AuthForm, Referee character, glyphs, v12.css) with the referee app embedded lazily via `src/features/landing/EmbeddedReferee.tsx`.
+4. The landing page itself is one continuous surface: intro -> terms gate -> disclaimer -> chat (visitors get a silent anonymous Firebase session from `src/lib/anonymousSession.ts` while the intro plays; the owner entry adds the login stage), built from `src/features/v12/` (V12Landing, V12AuthForm, Referee character, glyphs, v12.css) with the referee app embedded lazily via `src/features/landing/EmbeddedReferee.tsx`.
 5. A submitted question dynamically loads `src/features/referee/ai/refereeEngine.ts`, which reads the active rulebook pages and streams the model answer.
 6. PDF conversion (`mupdf`, including its WASM file), R2's S3 SDK, Markdown rendering and admin modals load only when that feature is used.
 
@@ -29,7 +29,8 @@ This guide explains where behavior lives and what must stay off the startup path
 - `src/features/referee/ai/refereeEngine.ts` + `refereePrompts.ts`: AI request, corrections and rulebook/PDF processing.
 - `src/lib/firebase/{app,auth,firestore,rtdb}.ts`: the one Firebase app and service singletons.
 - `src/lib/analytics.ts`: presence, usage counters, logs and maintenance flags.
-- `src/lib/chatQuota.ts` + `chatQuotaCore.ts`: server-enforced daily chat quota; pure policy split from the Firestore adapter.
+- `src/lib/chatQuota.ts` + `chatQuotaCore.ts`: server-enforced daily chat quota (55 per guest id) plus a shared cap for all guests together (`GLOBAL_DAILY_CHAT_LIMIT`, mirrored in `firestore.rules`); pure policy split from the Firestore adapter. The limit is per browser, not per person: clearing site data starts a new guest id.
+- `src/lib/anonymousSession.ts`: the silent guest sign-in that replaced signup/login.
 - `src/lib/keyVault.ts`: referee API key pool stored in Firebase.
 - `src/lib/r2Config.ts`: public R2 URL helpers safe for the lightweight path.
 - `src/lib/r2.ts`: privileged R2 listing/upload/delete client. Import dynamically, never from an entry module.

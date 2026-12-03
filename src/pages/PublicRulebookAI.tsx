@@ -164,7 +164,7 @@ export default function PublicRulebookAI({ entryStart, onNavigateOut }: { entryS
   const heroGreeting = useMemo(() => {
     const raw = displayUser?.name || '';
     const first = String(raw).trim().split(/\s+/)[0] || '';
-    if (!first || first === 'משתמש' || first === 'חבר קבוצה' || /[@.]/.test(first)) return null;
+    if (!first || first === 'משתמש' || first === 'חבר קבוצה' || first === 'אורח' || /[@.]/.test(first)) return null;
     const h = new Date().getHours();
     const key = h >= 5 && h < 12 ? 'chat.greet_morning'
       : h >= 12 && h < 17 ? 'chat.greet_afternoon'
@@ -728,6 +728,7 @@ export default function PublicRulebookAI({ entryStart, onNavigateOut }: { entryS
                 displayUser={displayUser}
                 gravatarPic={gravatarPic}
                 isOwner={isCurrentUserOwner()}
+                isGuest={Boolean(auth.currentUser?.isAnonymous)}
                 t={t}
                 language={language}
                 languages={languages}

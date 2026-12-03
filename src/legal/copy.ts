@@ -54,7 +54,7 @@ export const LEGAL: Record<string, LegalCopy> = {
    "sections": [
     [
      "מה נשמר",
-     "בהרשמה: השם וכתובת האימייל.|אישור תנאי השימוש: התאריך והגרסה שאישרתם.|שאלות ותשובות: נשמרות ביומן כדי לבדוק ולשפר את איכות התשובות. רק מנהל השירות ושופטים ראשיים עם קוד גישה יכולים לראות אותו.|משוב ששלחתם: הדירוג והטקסט.|מונים סטטיסטיים: כמה שאלות נשאלו, בלי תוכן."
+     "אין הרשמה. נשמר מזהה אנונימי של הדפדפן (בלי שם ובלי אימייל) כדי לספור כמה שאלות נשאלו ביום.|אישור תנאי השימוש: התאריך והגרסה שאישרתם.|שאלות ותשובות: נשמרות ביומן כדי לבדוק ולשפר את איכות התשובות. רק מנהל השירות ושופטים ראשיים עם קוד גישה יכולים לראות אותו.|משוב ששלחתם: הדירוג והטקסט.|מונים סטטיסטיים: כמה שאלות נשאלו, בלי תוכן."
     ],
     [
      "למי זה נשלח",
@@ -66,7 +66,7 @@ export const LEGAL: Record<string, LegalCopy> = {
     ],
     [
      "השליטה שלכם",
-     "אפשר למחוק את החשבון בכל רגע מתפריט המשתמש. המחיקה מוחקת לצמיתות את החשבון ואת פרטי ההרשמה. שאלות שכבר נשמרו ביומן נמחקות לפי בקשה במייל.|לשאלות או לבקשה למחוק מידע: boeing727.il@gmail.com"
+     "אין חשבון, ולכן אין מה למחוק בתפריט. שאלות ששמורות ביומן נמחקות לפי בקשה במייל.|לשאלות או לבקשה למחוק מידע: boeing727.il@gmail.com"
     ]
    ]
   },
@@ -131,7 +131,7 @@ export const LEGAL: Record<string, LegalCopy> = {
    "sections": [
     [
      "What we keep",
-     "At sign-up: your name and email address.|Terms acceptance: the date and the version you accepted.|Questions and answers: kept in a journal to check and improve answer quality. Only the service admin and head referees with an access code can see it.|Feedback you send: the rating and text.|Usage counters: how many questions were asked, without content."
+     "No sign-up. We keep an anonymous browser ID (no name, no email) to count how many questions are asked per day.|Terms acceptance: the date and the version you accepted.|Questions and answers: kept in a journal to check and improve answer quality. Only the service admin and head referees with an access code can see it.|Feedback you send: the rating and text.|Usage counters: how many questions were asked, without content."
     ],
     [
      "Who it goes to",
@@ -143,7 +143,7 @@ export const LEGAL: Record<string, LegalCopy> = {
     ],
     [
      "Your control",
-     "You can delete your account at any time from the user menu. This permanently deletes the account and your sign-up details. Questions already saved in the journal are deleted on request by email.|For questions or a request to delete data: boeing727.il@gmail.com"
+     "There is no account to delete. Questions already saved in the journal are deleted on request by email.|For questions or a request to delete data: boeing727.il@gmail.com"
     ]
    ]
   },
@@ -208,7 +208,7 @@ export const LEGAL: Record<string, LegalCopy> = {
    "sections": [
     [
      "Qué guardamos",
-     "Al registrarte: tu nombre y tu correo electrónico.|Aceptación de las condiciones: la fecha y la versión que aceptaste.|Preguntas y respuestas: se guardan en un registro para revisar y mejorar la calidad de las respuestas. Solo el administrador del servicio y los árbitros principales con código de acceso pueden verlo.|Opiniones que envías: la puntuación y el texto.|Contadores de uso: cuántas preguntas se hicieron, sin su contenido."
+     "Sin registro. Guardamos un identificador anónimo del navegador (sin nombre ni correo) para contar cuántas preguntas se hacen al día.|Aceptación de las condiciones: la fecha y la versión que aceptaste.|Preguntas y respuestas: se guardan en un registro para revisar y mejorar la calidad de las respuestas. Solo el administrador del servicio y los árbitros principales con código de acceso pueden verlo.|Opiniones que envías: la puntuación y el texto.|Contadores de uso: cuántas preguntas se hicieron, sin su contenido."
     ],
     [
      "A quién se envía",
@@ -220,7 +220,7 @@ export const LEGAL: Record<string, LegalCopy> = {
     ],
     [
      "Tu control",
-     "Puedes eliminar tu cuenta en cualquier momento desde el menú de usuario. Esto elimina para siempre la cuenta y tus datos de registro. Las preguntas ya guardadas en el registro se eliminan si lo pides por correo.|Para dudas o para pedir que se eliminen datos: boeing727.il@gmail.com"
+     "No hay cuenta que eliminar. Las preguntas ya guardadas en el registro se eliminan si lo pides por correo.|Para dudas o para pedir que se eliminen datos: boeing727.il@gmail.com"
     ]
    ]
   },
@@ -285,7 +285,7 @@ export const LEGAL: Record<string, LegalCopy> = {
    "sections": [
     [
      "Ce que nous gardons",
-     "À l'inscription : votre nom et votre adresse e-mail.|Acceptation des conditions : la date et la version acceptées.|Questions et réponses : gardées dans un journal pour vérifier et améliorer la qualité des réponses. Seuls l'administrateur du service et les arbitres principaux munis d'un code d'accès peuvent le voir.|Avis envoyés : la note et le texte.|Compteurs d'utilisation : le nombre de questions posées, sans leur contenu."
+     "Pas d'inscription. Nous gardons un identifiant anonyme du navigateur (sans nom ni e-mail) pour compter les questions posées par jour.|Acceptation des conditions : la date et la version acceptées.|Questions et réponses : gardées dans un journal pour vérifier et améliorer la qualité des réponses. Seuls l'administrateur du service et les arbitres principaux munis d'un code d'accès peuvent le voir.|Avis envoyés : la note et le texte.|Compteurs d'utilisation : le nombre de questions posées, sans leur contenu."
     ],
     [
      "À qui c'est envoyé",
@@ -297,7 +297,7 @@ export const LEGAL: Record<string, LegalCopy> = {
     ],
     [
      "Vos choix",
-     "Vous pouvez supprimer votre compte à tout moment depuis le menu utilisateur. Cela supprime définitivement le compte et vos données d'inscription. Les questions déjà enregistrées dans le journal sont supprimées sur demande par e-mail.|Pour toute question ou demande de suppression : boeing727.il@gmail.com"
+     "Il n'y a pas de compte à supprimer. Les questions déjà enregistrées dans le journal sont supprimées sur demande par e-mail.|Pour toute question ou demande de suppression : boeing727.il@gmail.com"
     ]
    ]
   },
@@ -362,7 +362,7 @@ export const LEGAL: Record<string, LegalCopy> = {
    "sections": [
     [
      "Was wir speichern",
-     "Bei der Anmeldung: Name und E-Mail-Adresse.|Zustimmung zu den Bedingungen: Datum und akzeptierte Version.|Fragen und Antworten: werden in einem Protokoll gespeichert, um die Qualität der Antworten zu prüfen und zu verbessern. Nur der Administrator und Hauptschiedsrichter mit Zugangscode können es sehen.|Gesendetes Feedback: Bewertung und Text.|Nutzungszähler: wie viele Fragen gestellt wurden, ohne Inhalt."
+     "Keine Anmeldung. Wir speichern eine anonyme Browser-Kennung (ohne Name und E-Mail), um die Fragen pro Tag zu zählen.|Zustimmung zu den Bedingungen: Datum und akzeptierte Version.|Fragen und Antworten: werden in einem Protokoll gespeichert, um die Qualität der Antworten zu prüfen und zu verbessern. Nur der Administrator und Hauptschiedsrichter mit Zugangscode können es sehen.|Gesendetes Feedback: Bewertung und Text.|Nutzungszähler: wie viele Fragen gestellt wurden, ohne Inhalt."
     ],
     [
      "Wohin es geht",
@@ -374,7 +374,7 @@ export const LEGAL: Record<string, LegalCopy> = {
     ],
     [
      "Eure Kontrolle",
-     "Ihr könnt euer Konto jederzeit im Benutzermenü löschen. Das löscht das Konto und die Anmeldedaten dauerhaft. Bereits im Protokoll gespeicherte Fragen werden auf Anfrage per E-Mail gelöscht.|Für Fragen oder Löschanfragen: boeing727.il@gmail.com"
+     "Es gibt kein Konto zu löschen. Bereits im Protokoll gespeicherte Fragen werden auf Anfrage per E-Mail gelöscht.|Für Fragen oder Löschanfragen: boeing727.il@gmail.com"
     ]
    ]
   },
@@ -439,7 +439,7 @@ export const LEGAL: Record<string, LegalCopy> = {
    "sections": [
     [
      "O que guardamos",
-     "No cadastro: seu nome e e-mail.|Aceite dos termos: a data e a versão aceita.|Perguntas e respostas: guardadas em um registro para verificar e melhorar a qualidade das respostas. Só o administrador do serviço e árbitros principais com código de acesso podem vê-lo.|Feedback enviado: a nota e o texto.|Contadores de uso: quantas perguntas foram feitas, sem o conteúdo."
+     "Sem cadastro. Guardamos um identificador anônimo do navegador (sem nome nem e-mail) para contar quantas perguntas são feitas por dia.|Aceite dos termos: a data e a versão aceita.|Perguntas e respostas: guardadas em um registro para verificar e melhorar a qualidade das respostas. Só o administrador do serviço e árbitros principais com código de acesso podem vê-lo.|Feedback enviado: a nota e o texto.|Contadores de uso: quantas perguntas foram feitas, sem o conteúdo."
     ],
     [
      "Para quem vai",
@@ -451,7 +451,7 @@ export const LEGAL: Record<string, LegalCopy> = {
     ],
     [
      "Seu controle",
-     "Você pode excluir sua conta a qualquer momento pelo menu do usuário. Isso apaga para sempre a conta e seus dados de cadastro. Perguntas já salvas no registro são apagadas a pedido, por e-mail.|Dúvidas ou pedidos de exclusão: boeing727.il@gmail.com"
+     "Não há conta para excluir. As perguntas já guardadas no registro são apagadas a pedido por e-mail.|Dúvidas ou pedidos de exclusão: boeing727.il@gmail.com"
     ]
    ]
   },
@@ -516,7 +516,7 @@ export const LEGAL: Record<string, LegalCopy> = {
    "sections": [
     [
      "Cosa conserviamo",
-     "All'iscrizione: nome e indirizzo email.|Accettazione dei termini: la data e la versione accettata.|Domande e risposte: conservate in un registro per controllare e migliorare la qualità delle risposte. Solo l'amministratore del servizio e gli arbitri capo con codice di accesso possono vederlo.|Feedback inviato: il voto e il testo.|Contatori d'uso: quante domande sono state fatte, senza il contenuto."
+     "Nessuna iscrizione. Conserviamo un identificativo anonimo del browser (senza nome né email) per contare le domande al giorno.|Accettazione dei termini: la data e la versione accettata.|Domande e risposte: conservate in un registro per controllare e migliorare la qualità delle risposte. Solo l'amministratore del servizio e gli arbitri capo con codice di accesso possono vederlo.|Feedback inviato: il voto e il testo.|Contatori d'uso: quante domande sono state fatte, senza il contenuto."
     ],
     [
      "A chi viene inviato",
@@ -528,7 +528,7 @@ export const LEGAL: Record<string, LegalCopy> = {
     ],
     [
      "Il vostro controllo",
-     "Potete eliminare l'account in qualsiasi momento dal menu utente. L'operazione elimina per sempre l'account e i dati di iscrizione. Le domande già salvate nel registro vengono cancellate su richiesta via email.|Per domande o richieste di cancellazione: boeing727.il@gmail.com"
+     "Non c'è nessun account da eliminare. Le domande già salvate nel registro vengono cancellate su richiesta via email.|Per domande o richieste di cancellazione: boeing727.il@gmail.com"
     ]
    ]
   },
@@ -593,7 +593,7 @@ export const LEGAL: Record<string, LegalCopy> = {
    "sections": [
     [
      "Что мы храним",
-     "При регистрации: имя и адрес электронной почты.|Принятие условий: дата и принятая версия.|Вопросы и ответы: хранятся в журнале, чтобы проверять и улучшать качество ответов. Видеть его могут только администратор сервиса и главные судьи с кодом доступа.|Отправленные отзывы: оценка и текст.|Счётчики использования: сколько вопросов задано, без содержания."
+     "Без регистрации. Мы храним анонимный идентификатор браузера (без имени и почты), чтобы считать, сколько вопросов задано за день.|Принятие условий: дата и принятая версия.|Вопросы и ответы: хранятся в журнале, чтобы проверять и улучшать качество ответов. Видеть его могут только администратор сервиса и главные судьи с кодом доступа.|Отправленные отзывы: оценка и текст.|Счётчики использования: сколько вопросов задано, без содержания."
     ],
     [
      "Куда это передаётся",
@@ -605,7 +605,7 @@ export const LEGAL: Record<string, LegalCopy> = {
     ],
     [
      "Ваш контроль",
-     "Вы можете удалить аккаунт в любое время в меню пользователя. Это навсегда удаляет аккаунт и регистрационные данные. Вопросы, уже сохранённые в журнале, удаляются по запросу на почту.|Вопросы и запросы на удаление: boeing727.il@gmail.com"
+     "Аккаунта нет, удалять нечего. Вопросы, уже сохранённые в журнале, удаляются по запросу по электронной почте.|Вопросы и запросы на удаление: boeing727.il@gmail.com"
     ]
    ]
   },
@@ -670,7 +670,7 @@ export const LEGAL: Record<string, LegalCopy> = {
    "sections": [
     [
      "ما نحتفظ به",
-     "عند التسجيل: الاسم والبريد الإلكتروني.|الموافقة على الشروط: التاريخ والنسخة التي وافقتم عليها.|الأسئلة والإجابات: تُحفظ في سجل لفحص جودة الإجابات وتحسينها. لا يراه إلا مدير الخدمة والحكام الرئيسيون الذين لديهم رمز دخول.|الملاحظات التي ترسلونها: التقييم والنص.|عدادات الاستخدام: عدد الأسئلة دون محتواها."
+     "بلا تسجيل. نحتفظ بمعرّف مجهول للمتصفح (بلا اسم وبلا بريد) لعدّ الأسئلة في اليوم.|الموافقة على الشروط: التاريخ والنسخة التي وافقتم عليها.|الأسئلة والإجابات: تُحفظ في سجل لفحص جودة الإجابات وتحسينها. لا يراه إلا مدير الخدمة والحكام الرئيسيون الذين لديهم رمز دخول.|الملاحظات التي ترسلونها: التقييم والنص.|عدادات الاستخدام: عدد الأسئلة دون محتواها."
     ],
     [
      "إلى من تُرسل",
@@ -682,7 +682,7 @@ export const LEGAL: Record<string, LegalCopy> = {
     ],
     [
      "تحكمكم",
-     "يمكنكم حذف الحساب في أي وقت من قائمة المستخدم. يحذف ذلك الحساب وبيانات التسجيل نهائيًا. أما الأسئلة المحفوظة في السجل فتُحذف عند الطلب عبر البريد.|للأسئلة أو طلبات الحذف: boeing727.il@gmail.com"
+     "لا يوجد حساب لحذفه. الأسئلة المحفوظة في السجل تُحذف عند الطلب عبر البريد.|للأسئلة أو طلبات الحذف: boeing727.il@gmail.com"
     ]
    ]
   },
@@ -747,7 +747,7 @@ export const LEGAL: Record<string, LegalCopy> = {
    "sections": [
     [
      "我们保存什么",
-     "注册时：姓名和邮箱。|同意条款：同意的日期和版本。|问题和回答：保存在日志中，用于检查和提升回答质量。只有服务管理员和持有访问码的主裁判能查看。|你发送的反馈：评分和文字。|使用计数：提问数量，不含内容。"
+     "无需注册。我们保存一个匿名的浏览器标识（不含姓名和邮箱），用于统计每天的提问数量。|同意条款：同意的日期和版本。|问题和回答：保存在日志中，用于检查和提升回答质量。只有服务管理员和持有访问码的主裁判能查看。|你发送的反馈：评分和文字。|使用计数：提问数量，不含内容。"
     ],
     [
      "会发送给谁",
@@ -759,7 +759,7 @@ export const LEGAL: Record<string, LegalCopy> = {
     ],
     [
      "你的控制权",
-     "你可以随时在用户菜单中删除账号，这会永久删除账号和注册信息。已保存在日志中的问题可通过邮件申请删除。|问题或删除请求：boeing727.il@gmail.com"
+     "没有账号可删除。已保存在日志中的问题可通过邮件申请删除。|问题或删除请求：boeing727.il@gmail.com"
     ]
    ]
   },
@@ -824,7 +824,7 @@ export const LEGAL: Record<string, LegalCopy> = {
    "sections": [
     [
      "保存するもの",
-     "登録時：名前とメールアドレス。|規約への同意：同意した日付とバージョン。|質問と回答：回答の品質確認と改善のために記録に保存します。見られるのはサービス管理者とアクセスコードを持つ主審だけです。|送信したフィードバック：評価と文章。|利用カウント：質問の数（内容は含みません）。"
+     "登録は不要です。1日の質問数を数えるため、ブラウザの匿名ID（名前やメールアドレスなし）を保存します。|規約への同意：同意した日付とバージョン。|質問と回答：回答の品質確認と改善のために記録に保存します。見られるのはサービス管理者とアクセスコードを持つ主審だけです。|送信したフィードバック：評価と文章。|利用カウント：質問の数（内容は含みません）。"
     ],
     [
      "送信先",
@@ -836,7 +836,7 @@ export const LEGAL: Record<string, LegalCopy> = {
     ],
     [
      "あなたの選択",
-     "ユーザーメニューからいつでもアカウントを削除できます。アカウントと登録情報は完全に削除されます。すでに記録に保存された質問は、メールで依頼すれば削除します。|お問い合わせ・削除依頼：boeing727.il@gmail.com"
+     "削除するアカウントはありません。すでに記録に保存された質問は、メールで依頼すれば削除します。|お問い合わせ・削除依頼：boeing727.il@gmail.com"
     ]
    ]
   },
@@ -901,7 +901,7 @@ export const LEGAL: Record<string, LegalCopy> = {
    "sections": [
     [
      "보관하는 정보",
-     "가입 시: 이름과 이메일 주소.|약관 동의: 동의한 날짜와 버전.|질문과 답변: 답변 품질을 확인하고 개선하기 위해 기록에 보관합니다. 서비스 관리자와 접근 코드를 가진 주심만 볼 수 있습니다.|보낸 피드백: 평점과 내용.|이용 통계: 질문 수(내용 제외)."
+     "가입이 필요 없습니다. 하루 질문 수를 세기 위해 브라우저의 익명 ID(이름·이메일 없음)를 보관합니다.|약관 동의: 동의한 날짜와 버전.|질문과 답변: 답변 품질을 확인하고 개선하기 위해 기록에 보관합니다. 서비스 관리자와 접근 코드를 가진 주심만 볼 수 있습니다.|보낸 피드백: 평점과 내용.|이용 통계: 질문 수(내용 제외)."
     ],
     [
      "전송 대상",
@@ -913,7 +913,7 @@ export const LEGAL: Record<string, LegalCopy> = {
     ],
     [
      "사용자의 권리",
-     "사용자 메뉴에서 언제든 계정을 삭제할 수 있습니다. 계정과 가입 정보가 영구 삭제됩니다. 이미 기록에 저장된 질문은 이메일 요청 시 삭제합니다.|문의 및 삭제 요청: boeing727.il@gmail.com"
+     "삭제할 계정이 없습니다. 이미 기록에 저장된 질문은 이메일 요청 시 삭제합니다.|문의 및 삭제 요청: boeing727.il@gmail.com"
     ]
    ]
   },

@@ -27,6 +27,7 @@ const zh: TranslationMap = {
     'chat.quotaRemaining': '24 小时内还可提问 {remaining}/{limit} 次',
     'chat.quotaExhausted': '您已达到 24 小时内 {limit} 次提问的上限。请在 {time} 后重试。',
     'chat.quotaUnavailable': '目前无法验证提问限额，请稍后重试。',
+    'chat.globalCapReached': "裁判今天已达到所有人的总上限，请稍后再试。",
         'chat.heroDesc': "任何规则，任何阶段，任何地点 - 尽管问。",
     'chat.suggestion1': '任务必须按顺序完成吗？',
     'chat.suggestion2': '在基地外触碰机器人会怎样？',
